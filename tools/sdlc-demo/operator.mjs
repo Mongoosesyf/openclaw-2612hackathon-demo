@@ -176,12 +176,16 @@ function publishRelease(data, sync) {
     const tag = 'sdlc-demo-' + repo.branch.slice('demo/audience-'.length) + '-' + repo.head.slice(0, 10);
     const notes = join(temporary, 'release-notes.md');
     writeFileSync(notes, draft.text + '\n\n---\n\nGit SHA: ' + repo.head + '\n\nSHA-256: ' + artifact.digest + '\n\nActions: ' + run.url + '\n');
-    const result = command(process.env.SDLC_GH_BIN || 'gh', ['release', 'view', tag, '--repo', repository, '--json', 'url,assets,isPrerelease'], { cwd: repoRoot });
+    const result = command(process.env.SDLC_GH_BIN || 'gh', [
+      'api', `repos/${repository}/releases/tags/${tag}`,
+      '--jq', '{url: .html_url, prerelease, target_commitish, assets: [.assets[] | {name, digest}]}',
+    ], { cwd: repoRoot });
     const archivePath = relative(repoRoot, archive) + '#' + artifact.file;
     const url = result.code === 0
       ? (() => {
           const existing = JSON.parse(result.stdout);
-          if (!existing.isPrerelease || !existing.assets.some((item) => item.name === artifact.file)) throw new Error('同名发布已存在，制品不一致。');
+          if (!existing.prerelease || existing.target_commitish !== repo.head ||
+              !existing.assets.some((item) => item.name === artifact.file && item.digest === 'sha256:' + artifact.digest)) throw new Error('同名发布已存在，版本或制品不一致。');
           return existing.url;
         })()
       : gh(['release', 'create', tag, archivePath, '--repo', repository, '--target', repo.head, '--prerelease', '--title', 'Agent SDLC · ' + tag, '--notes-file', relative(repoRoot, notes)]);
