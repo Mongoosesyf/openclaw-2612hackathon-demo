@@ -56,8 +56,8 @@ h1 { margin: 0; font-size: clamp(32px, 5.5vw, 74px); letter-spacing: -.055em; li
 .hero-home .hero-copy { display: contents; }
 .hero-home .eyebrow, .hero-home h1, .hero-home .summary { grid-column: 1 / -1; z-index: 1; }
 .hero-home .eyebrow { color: #5b3fb2; }
-.hero-home h1 { font-size: clamp(32px, 5.15vw, 70px); line-height: 1.09; text-wrap: balance; }
-.hero-home h1 span { display: block; }
+.hero-home h1 { font-size: clamp(12px, 3.6vw, 56px); line-height: 1.16; white-space: nowrap; }
+.hero-home h1 span { color: #5032a9; font-weight: 850; }
 .hero-home .summary { max-width: none; color: #565674; font-size: clamp(13px, 1.2vw, 16px); }
 .hero-home .button { grid-column: 1; grid-row: 4; justify-self: start; margin-block-start: 11px; background: #5032a9; color: #fff; }
 .home-art { grid-column: 2; grid-row: 4; justify-self: end; width: min(100%, 580px); min-width: 0; margin-top: -15px; }
