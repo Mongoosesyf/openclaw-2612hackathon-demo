@@ -1,0 +1,66 @@
+{
+  "version": "1.0.0",
+  "feature": "批量处理 OpenClaw 风格工具结果：递归脱敏、确定性分类定级，以及基于脱敏内容的稳定去重。国际电话与凭据不得泄露，输入不被修改。",
+  "specs": [
+    {
+      "testId": "NORMAL",
+      "spec": "Feature: Ordinary structured results\nAsserts: Preserve JSON values and record id.\nAsserts: Timeout receives stability and P1.\nAsserts: Return the documented item and summary fields."
+    },
+    {
+      "testId": "NESTED-PRIVACY",
+      "spec": "Feature: Recursive privacy\nAsserts: Redact emails, domestic phones, and credential values at every nesting level.\nAsserts: Preserve noncredential containers and scalar types.\nAsserts: Count each replacement."
+    },
+    {
+      "testId": "INTERNATIONAL-PHONE",
+      "spec": "Feature: International phone privacy\nAsserts: Replace +1 compact, spaced, hyphenated, and parenthesized forms with [REDACTED_PHONE].\nAsserts: Replace +86 mobile forms and domestic mobile forms with [REDACTED_PHONE].\nAsserts: Redact multiple contacts in one string and count every replacement."
+    },
+    {
+      "testId": "BEARER",
+      "spec": "Feature: Bearer secrecy\nAsserts: Replace Bearer credentials case-insensitively with [REDACTED_SECRET].\nAsserts: Credential fields are replaced in full.\nAsserts: Secret material cannot influence cost classification."
+    },
+    {
+      "testId": "DUPLICATE-CANONICAL",
+      "spec": "Feature: Canonical sanitized fingerprints\nAsserts: SHA256 fingerprints depend only on canonical sanitized JSON.\nAsserts: Object key order and redacted raw contacts do not change fingerprints.\nAsserts: Array order remains meaningful.\nAsserts: Every duplicate refers to the first matching record id."
+    },
+    {
+      "testId": "NO-INPUT-MUTATION",
+      "spec": "Feature: Independent output ownership\nAsserts: Frozen inputs are accepted without mutation.\nAsserts: Nested output containers are independent of inputs and repeated runs.\nAsserts: Acyclic shared subtrees are copied independently."
+    },
+    {
+      "testId": "EMPTY",
+      "spec": "Feature: Empty batches\nAsserts: An empty input returns no items and four zero summary counts."
+    },
+    {
+      "testId": "MALFORMED",
+      "spec": "Feature: Safe rejection\nAsserts: Reject malformed records, invalid or duplicate ids, cycles, and non-JSON values.\nAsserts: Reject invalid content even inside credential fields.\nAsserts: Errors are concise and contain no supplied raw values."
+    },
+    {
+      "testId": "MIXED-SECRETS",
+      "spec": "Feature: Credential variants and mixed privacy\nAsserts: Credential-key suffix families ignore case and punctuation.\nAsserts: Replace credential values in full, including containers and nonstring scalars.\nAsserts: Actual token-limit messages still receive cost and P2.\nAsserts: Already-sanitized output retains its fingerprint and needs no new redactions."
+    },
+    {
+      "testId": "DEPTH",
+      "spec": "Feature: Bounded nesting\nAsserts: Result roots have depth zero and child edges add one.\nAsserts: Accept depth 20 and reject depth 21.\nAsserts: Validate depth before replacing credential values."
+    },
+    {
+      "testId": "PROTOTYPE-BOUNDARIES",
+      "spec": "Feature: Safe object boundaries\nAsserts: Own __proto__, constructor, and prototype keys remain data without prototype pollution.\nAsserts: Accept plain and null-prototype objects.\nAsserts: Reject proxies, accessors, symbols, hidden fields, sparse arrays, and custom prototypes.\nAsserts: Do not invoke getters or proxy traps."
+    },
+    {
+      "testId": "DETERMINISTIC-TRIAGE",
+      "spec": "Feature: Deterministic sanitized-text triage\nAsserts: Emit matching tags in stability, performance, cost, feature order.\nAsserts: Timeout or crash is P1; slow or latency and quota or token limit are P2; feature request and general are P3.\nAsserts: The strongest matching severity wins.\nAsserts: Ignore ids, object keys, secrets, and cross-field phrase concatenation."
+    },
+    {
+      "testId": "SIZE-LIMITS",
+      "spec": "Feature: Exact size limits\nAsserts: Accept 0 through 500 records and reject 501.\nAsserts: Accept nonblank unique string ids of at most 80 code units.\nAsserts: Accept string values and keys of at most 20000 code units.\nAsserts: Reject oversized values before credential redaction."
+    },
+    {
+      "testId": "JSON-PRIMITIVES",
+      "spec": "Feature: JSON type fidelity\nAsserts: Preserve null, booleans, finite numbers, strings, arrays, and objects.\nAsserts: Distinguish JSON types in fingerprints and preserve array order.\nAsserts: Negative zero and zero share the canonical JSON fingerprint."
+    },
+    {
+      "testId": "SYNTHETIC-FIXTURES",
+      "spec": "Feature: Exhibition fixtures\nAsserts: The fixture is a directly processable JSON batch with synthetic labels.\nAsserts: Redact its example.invalid emails and fake credentials without mutating it.\nAsserts: Its reordered duplicate is counted once."
+    }
+  ]
+}

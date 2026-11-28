@@ -1,0 +1,66 @@
+name: Agent SDLC Demo
+
+on:
+  pull_request:
+    branches: [sdlc/exhibit-base]
+    paths:
+      - 'tools/sdlc-demo/**'
+      - '.qoder/skills/sdlc-demo/**'
+      - '.qoder/agents/sdlc-reviewer.md'
+      - '.qoder/settings.json'
+      - '.github/workflows/agent-sdlc.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: agent-sdlc-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test-review-package:
+    name: SDLC / Spec, Review & Package
+    if: github.repository == 'Mongoosesyf/openclaw-2612hackathon-demo'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 20
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Fetch PR base for documentation parity gate
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: git fetch --no-tags --depth=1 origin "$BASE_SHA"
+      - name: Build the runnable Agent package
+        run: node tools/sdlc-demo/cli.mjs build
+      - name: Unpack and run product acceptance against the Agent package
+        run: node tools/sdlc-demo/cli.mjs test-package
+      - name: Source regression, review and documentation gate
+        env:
+          SDLC_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: node tools/sdlc-demo/cli.mjs check
+      - name: Generate version-linked changelog and summary
+        if: always()
+        run: node tools/sdlc-demo/cli.mjs docs
+      - name: Publish CI evidence artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sdlc-evidence-${{ github.event.pull_request.head.sha || github.sha }}
+          path: .sdlc-demo/
+          include-hidden-files: true
+          retention-days: 7
+          if-no-files-found: error
+      - name: Summarize delivery evidence
+        if: always()
+        run: |
+          if test -f .sdlc-demo/SUMMARY.md; then
+            cat .sdlc-demo/SUMMARY.md >> "$GITHUB_STEP_SUMMARY"
+          fi

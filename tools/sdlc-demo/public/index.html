@@ -1,0 +1,882 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="referrer" content="no-referrer">
+  <title>Qoder SDLC · OpenClaw 交付证据台</title>
+  <style>
+    :root {
+      --bg: #07101e; --surface: #0d1829; --surface-raised: #111e32; --surface-deep: #081321;
+      --line: #23334b; --line-soft: #1a2a40; --text: #eaf1fb; --muted: #9aaec8; --dim: #7389a6;
+      --cyan: #67d9ed; --teal: #63e1c2; --green: #73dfae; --amber: #f5c479; --red: #ff8d9c;
+      --cyan-soft: rgba(103,217,237,.09); --teal-soft: rgba(99,225,194,.09);
+      --green-soft: rgba(115,223,174,.1); --amber-soft: rgba(245,196,121,.1); --red-soft: rgba(255,141,156,.1);
+      --shadow: 0 16px 48px rgba(0,0,0,.2); --glow: rgba(57,130,164,.1);
+      --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 20px; --s6: 24px; --s7: 32px; --s8: 40px; --s9: 48px;
+      --r1: 6px; --r2: 10px; --r3: 16px; --pill: 999px;
+      --f-xs: 11px; --f-sm: 12px; --f-base: 14px; --f-md: 16px; --f-lg: 20px; --f-xl: 28px; --f-hero: clamp(28px,3vw,44px);
+      --font: -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Hiragino Sans GB",Arial,sans-serif;
+      --mono: "Cascadia Code","SFMono-Regular",Consolas,"Liberation Mono",monospace;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: radial-gradient(ellipse at 75% 0,var(--glow),transparent 45%),var(--bg); color: var(--text); font: var(--f-base)/1.6 var(--font); }
+    button,textarea { font: inherit; }
+    button { cursor: pointer; }
+    button:disabled { cursor: not-allowed; opacity: .45; }
+    button:focus-visible,textarea:focus-visible,summary:focus-visible,a:focus-visible { outline: 2px solid var(--cyan); outline-offset: 4px; }
+    ::selection { background: var(--cyan); color: var(--bg); }
+    [hidden] { display: none !important; }
+    h1,h2,h3,p { margin: 0; }
+    h2 { font-size: var(--f-md); font-weight: 650; letter-spacing: .2px; }
+    h3 { font-size: var(--f-base); font-weight: 600; }
+    svg { flex-shrink: 0; }
+    .mono { font-family: var(--mono); }
+    .muted { color: var(--muted); }
+    .dim { color: var(--dim); }
+    .small { font-size: var(--f-sm); }
+    .break { overflow-wrap: anywhere; }
+    .topbar { border-bottom: 1px solid var(--line); background: var(--surface-deep); }
+    .topbar-inner { max-width: 1600px; margin: auto; padding: var(--s4) var(--s7); display: flex; justify-content: space-between; align-items: center; gap: var(--s4); }
+    .brand { display: flex; align-items: center; gap: var(--s3); }
+    .brand-symbol { width: 35px; height: 35px; color: var(--cyan); }
+    .brand-name { font-size: var(--f-lg); font-weight: 750; letter-spacing: -.6px; }
+    .brand-name span { color: var(--muted); font-weight: 450; margin-left: var(--s2); }
+    .brand-divider { height: 25px; width: 1px; background: var(--line); margin: 0 var(--s2); }
+    .brand-sub { font: var(--f-xs)/1.5 var(--mono); color: var(--muted); letter-spacing: 1.5px; }
+    .connection { display: flex; align-items: center; flex-wrap: wrap; justify-content: flex-end; gap: var(--s3); font-size: var(--f-sm); }
+    .tag { display: inline-flex; align-items: center; gap: var(--s2); padding: var(--s1) var(--s2); border: 1px solid var(--line); border-radius: var(--r1); font: var(--f-xs)/1.5 var(--mono); letter-spacing: .4px; color: var(--muted); background: var(--surface-deep); white-space: nowrap; }
+    .tag.cyan { color: var(--cyan); border-color: rgba(103,217,237,.25); background: var(--cyan-soft); }
+    .tag.amber { color: var(--amber); border-color: rgba(245,196,121,.25); background: var(--amber-soft); }
+    .dot { width: 6px; height: 6px; background: currentColor; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+    .btn-text { border: 0; color: var(--cyan); background: transparent; padding: var(--s1) var(--s2); font-size: var(--f-sm); }
+    .shell { max-width: 1600px; padding: var(--s7); margin: auto; }
+    .eyebrow { color: var(--cyan); font: var(--f-xs)/1.5 var(--mono); letter-spacing: 2px; }
+    .hero { display: grid; grid-template-columns: 1.2fr 1fr; gap: var(--s8); align-items: center; margin-bottom: var(--s6); }
+    .hero h1 { font-size: var(--f-hero); line-height: 1.3; letter-spacing: -1px; margin: var(--s3) 0; font-weight: 740; }
+    .hero h1 span { color: var(--cyan); }
+    .hero-copy { color: var(--muted); max-width: 650px; line-height: 1.9; }
+    .hero-tags { display: flex; gap: var(--s2); flex-wrap: wrap; margin-top: var(--s4); }
+    .repo-card { position: relative; padding: var(--s5) var(--s6); background: linear-gradient(125deg,var(--surface-raised),var(--surface)); border: 1px solid var(--line); border-radius: var(--r3); overflow: hidden; }
+    .repo-card::before { content: ""; position: absolute; top: 0; left: var(--s6); width: 68px; height: 2px; background: var(--cyan); }
+    .repo-title { display: flex; justify-content: space-between; align-items: center; gap: var(--s3); margin-bottom: var(--s3); }
+    .repo-grid { display: grid; grid-template-columns: 70px minmax(0,1fr); gap: var(--s2) var(--s3); }
+    .repo-grid dt { color: var(--dim); font: var(--f-sm)/1.7 var(--mono); }
+    .repo-grid dd { margin: 0; min-width: 0; font: var(--f-sm)/1.7 var(--mono); overflow-wrap: anywhere; }
+    .repo-grid dd:first-of-type { color: var(--cyan); }
+    .notice { display: flex; gap: var(--s3); align-items: flex-start; border: 1px solid var(--line); background: var(--surface-deep); border-radius: var(--r2); padding: var(--s3) var(--s4); color: var(--muted); font-size: var(--f-sm); }
+    .notice strong { color: var(--amber); font-weight: 550; }
+    .notice svg { color: var(--amber); margin-top: 2px; }
+    .connection-error { margin-top: var(--s3); border-color: rgba(255,141,156,.3); background: var(--red-soft); color: var(--red); justify-content: space-between; align-items: center; }
+    .operations { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3); padding: var(--s6) 0 var(--s3); }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--s2); border: 1px solid var(--line); border-radius: var(--r2); padding: var(--s3) var(--s4); background: var(--surface-raised); color: var(--text); font-size: var(--f-sm); font-weight: 550; min-height: 44px; transition: border-color .15s,background .15s; }
+    .btn:hover:not(:disabled) { background: var(--surface); border-color: var(--cyan); }
+    .btn.primary { background: var(--cyan); color: var(--bg); border-color: var(--cyan); }
+    .btn.primary:hover:not(:disabled) { background: var(--teal); border-color: var(--teal); }
+    .btn.warning { color: var(--amber); }
+    .btn svg { width: 16px; height: 16px; }
+    .operations-note { margin-left: auto; font: var(--f-xs)/1.5 var(--mono); color: var(--dim); }
+    .operation-status { display: flex; align-items: flex-start; gap: var(--s2); color: var(--muted); font-size: var(--f-sm); padding: var(--s2) 0 var(--s5); min-height: 43px; overflow-wrap: anywhere; }
+    .operation-status[data-tone="error"] { color: var(--red); }
+    .operation-status[data-tone="busy"],.operation-status[data-tone="info"] { color: var(--cyan); }
+    .spinner { display: none; width: 13px; height: 13px; margin-top: 3px; border: 2px solid var(--line); border-top-color: var(--cyan); border-radius: 50%; animation: spin .7s linear infinite; flex-shrink: 0; }
+    [data-tone="busy"] .spinner { display: inline-block; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .metrics { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: var(--s4); margin-bottom: var(--s6); }
+    .metric { padding: var(--s5); border: 1px solid var(--line); border-radius: var(--r2); background: var(--surface); position: relative; min-width: 0; }
+    .metric-top { display: flex; justify-content: space-between; gap: var(--s2); color: var(--muted); font-size: var(--f-sm); }
+    .metric-index { font: var(--f-xs)/1.6 var(--mono); color: var(--dim); }
+    .metric-value { display: flex; align-items: baseline; gap: var(--s2); margin: var(--s2) 0 var(--s1); font: 600 var(--f-xl)/1.3 var(--mono); letter-spacing: -1px; overflow-wrap: anywhere; }
+    .metric-value.word { font: 600 var(--f-lg)/1.65 var(--font); letter-spacing: 0; }
+    .metric-foot { color: var(--dim); font-size: var(--f-xs); overflow-wrap: anywhere; }
+    .evidence-pass { color: var(--green) !important; }
+    .evidence-fail { color: var(--red) !important; }
+    .panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r3); overflow: hidden; min-width: 0; }
+    .panel-head { padding: var(--s5) var(--s6); display: flex; justify-content: space-between; align-items: center; gap: var(--s3); border-bottom: 1px solid var(--line-soft); flex-wrap: wrap; }
+    .panel-kicker { color: var(--dim); font: var(--f-xs)/1.4 var(--mono); letter-spacing: 1px; margin-bottom: var(--s1); }
+    .panel-sub { color: var(--dim); font-size: var(--f-xs); }
+    .pipeline { margin-bottom: var(--s6); }
+    .pipeline-body { padding: var(--s5) var(--s6); }
+    .stage-ribbon { display: grid; grid-template-columns: repeat(10,minmax(0,1fr)); gap: var(--s2); }
+    .stage { min-width: 0; padding: var(--s3); background: var(--surface-deep); border: 1px solid var(--line-soft); border-radius: var(--r2); position: relative; }
+    .stage-number { color: var(--dim); font: var(--f-xs)/1.4 var(--mono); display: flex; align-items: center; justify-content: space-between; }
+    .stage h3 { font-size: var(--f-sm); margin: var(--s3) 0 var(--s1); white-space: nowrap; }
+    .stage-code { color: var(--dim); font: 10px/1.4 var(--mono); letter-spacing: .3px; }
+    .stage-state { font-size: var(--f-xs); margin-top: var(--s3); color: var(--muted); min-height: 18px; overflow-wrap: anywhere; }
+    .stage[data-status="passed"] { border-color: rgba(115,223,174,.3); background: var(--green-soft); }
+    .stage[data-status="passed"] .stage-state,.stage[data-status="passed"] .stage-number .dot { color: var(--green); }
+    .stage[data-status="failed"] { border-color: rgba(255,141,156,.28); background: var(--red-soft); }
+    .stage[data-status="failed"] .stage-state,.stage[data-status="failed"] .stage-number .dot { color: var(--red); }
+    .stage[data-status="running"] { border-color: rgba(103,217,237,.35); background: var(--cyan-soft); }
+    .stage[data-status="running"] .stage-state { color: var(--cyan); }
+    .stage[data-stage="acceptance"] .stage-state { color: var(--amber); }
+    .pipeline-bottom { display: flex; justify-content: space-between; flex-wrap: wrap; gap: var(--s3); margin-top: var(--s4); color: var(--dim); font-size: var(--f-xs); }
+    .legend { display: flex; flex-wrap: wrap; gap: var(--s4); }
+    .legend span { display: flex; align-items: center; gap: var(--s2); }
+    .legend-pass { color: var(--green); }
+    .legend-fail { color: var(--red); }
+    .legend-running { color: var(--cyan); }
+    .workspace { display: grid; grid-template-columns: minmax(0,1.45fr) minmax(0,1fr); gap: var(--s6); align-items: start; margin-bottom: var(--s6); }
+    .proof-panel { min-height: 530px; }
+    .tabs { display: flex; padding: 0 var(--s6); gap: var(--s6); border-bottom: 1px solid var(--line); overflow-x: auto; }
+    .tab { border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: transparent; color: var(--muted); padding: var(--s4) 0; font-size: var(--f-sm); white-space: nowrap; flex-shrink: 0; }
+    .tab[aria-selected="true"] { color: var(--cyan); border-color: var(--cyan); }
+    .tab:hover { color: var(--text); }
+    .tab-panel { padding: var(--s6); min-height: 350px; }
+    .human-gate { display: flex; align-items: flex-start; gap: var(--s3); padding: var(--s4); border: 1px solid rgba(245,196,121,.25); border-radius: var(--r2); background: var(--amber-soft); margin-bottom: var(--s5); }
+    .human-gate svg { color: var(--amber); margin-top: 2px; }
+    .human-gate strong { color: var(--amber); font-size: var(--f-base); }
+    .human-gate p { color: var(--muted); font-size: var(--f-sm); margin-top: var(--s1); }
+    .section-label { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); margin-bottom: var(--s3); }
+    .feature-name { font-size: var(--f-md); margin: var(--s2) 0 var(--s4); overflow-wrap: anywhere; }
+    .list { display: grid; gap: var(--s3); }
+    .evidence-card { padding: var(--s4); border: 1px solid var(--line-soft); border-radius: var(--r2); background: var(--surface-deep); min-width: 0; }
+    .evidence-card-head { display: flex; align-items: flex-start; gap: var(--s3); justify-content: space-between; }
+    .evidence-title { font-size: var(--f-sm); color: var(--text); overflow-wrap: anywhere; }
+    .id-label { display: block; font: var(--f-xs)/1.5 var(--mono); color: var(--dim); margin-bottom: var(--s1); overflow-wrap: anywhere; }
+    .assertions { margin: var(--s3) 0 0; padding-left: var(--s5); color: var(--muted); font-size: var(--f-sm); }
+    .assertions li { padding: var(--s1) 0; overflow-wrap: anywhere; }
+    .badge { padding: 2px var(--s2); border-radius: var(--r1); background: var(--surface-raised); border: 1px solid var(--line); color: var(--muted); font-size: var(--f-xs); display: inline-block; white-space: nowrap; }
+    .badge[data-status="passed"] { color: var(--green); background: var(--green-soft); border-color: rgba(115,223,174,.25); }
+    .badge[data-status="failed"] { color: var(--red); background: var(--red-soft); border-color: rgba(255,141,156,.25); }
+    .badge[data-status="running"] { color: var(--cyan); background: var(--cyan-soft); border-color: rgba(103,217,237,.25); }
+    .badge[data-status="pending"] { color: var(--amber); background: var(--amber-soft); border-color: rgba(245,196,121,.2); }
+    .empty { min-height: 165px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--s2); text-align: center; padding: var(--s6); border: 1px dashed var(--line); border-radius: var(--r2); color: var(--muted); }
+    .empty-mark { width: 38px; height: 38px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: var(--r2); font: var(--f-lg)/1 var(--mono); color: var(--dim); margin-bottom: var(--s2); }
+    .empty p { max-width: 390px; font-size: var(--f-sm); color: var(--dim); }
+    .report-meta { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s4); color: var(--dim); font: var(--f-xs)/1.8 var(--mono); padding-bottom: var(--s4); overflow-wrap: anywhere; }
+    .stale-note { padding: var(--s3); border-left: 2px solid var(--amber); background: var(--amber-soft); color: var(--amber); font-size: var(--f-sm); margin-bottom: var(--s4); }
+    .report-totals { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: var(--s3); margin-bottom: var(--s5); }
+    .report-total { padding: var(--s3) var(--s4); border: 1px solid var(--line-soft); border-radius: var(--r2); background: var(--surface-deep); }
+    .report-total strong { display: block; font: 600 var(--f-xl)/1.4 var(--mono); }
+    .report-total span { font-size: var(--f-xs); color: var(--muted); }
+    .detail-text { font: var(--f-xs)/1.8 var(--mono); color: var(--muted); white-space: pre-wrap; overflow-wrap: anywhere; margin: var(--s3) 0 0; }
+    .evidence-detail summary { color: var(--cyan); font-size: var(--f-xs); cursor: pointer; margin-top: var(--s3); }
+    .side-stack { display: grid; gap: var(--s6); min-width: 0; }
+    .history { padding: var(--s4) var(--s6) var(--s6); max-height: 440px; overflow: auto; scrollbar-color: var(--line) var(--surface); }
+    .history-empty { padding-top: var(--s6); }
+    .timeline-item { position: relative; margin-left: var(--s1); padding: 0 0 var(--s5) var(--s6); border-left: 1px solid var(--line); }
+    .timeline-item:last-child { border-left-color: transparent; padding-bottom: 0; }
+    .timeline-item::before { content: ""; width: 9px; height: 9px; border: 2px solid var(--surface); border-radius: 50%; background: var(--dim); position: absolute; top: 6px; left: -5px; box-shadow: 0 0 0 1px var(--line); }
+    .timeline-item[data-status="failed"]::before { background: var(--red); }
+    .timeline-item[data-status="passed"]::before { background: var(--green); }
+    .timeline-item[data-status="running"]::before { background: var(--cyan); }
+    .timeline-top { display: flex; gap: var(--s2); align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin-bottom: var(--s1); }
+    .timeline-time { font: var(--f-xs)/1.7 var(--mono); color: var(--dim); }
+    .timeline-title { font-size: var(--f-sm); font-weight: 550; overflow-wrap: anywhere; }
+    .timeline-detail { font-size: var(--f-xs); color: var(--muted); margin-top: var(--s1); white-space: pre-wrap; overflow-wrap: anywhere; }
+    .history-note { padding: var(--s3) var(--s6) 0; color: var(--dim); font-size: var(--f-xs); }
+    .ci-body { padding: var(--s5) var(--s6); }
+    .ci-summary { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--s3); margin-bottom: var(--s3); }
+    .ci-summary strong { font-size: var(--f-lg); font-weight: 600; }
+    .ci-check { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s3); border-top: 1px solid var(--line-soft); padding: var(--s3) 0; }
+    .ci-check:last-child { padding-bottom: 0; }
+    .ci-check-name { color: var(--muted); font-size: var(--f-sm); overflow-wrap: anywhere; min-width: 0; }
+    .ci-link { font: var(--f-xs)/1.7 var(--mono); color: var(--dim); overflow-wrap: anywhere; margin-top: var(--s2); }
+    .artifact-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: var(--s3); margin: var(--s4) 0 var(--s5); }
+    .artifact { justify-content: space-between; text-align: left; min-width: 0; }
+    .artifact .mono { font-size: var(--f-xs); overflow-wrap: anywhere; }
+    .artifact small { display: block; color: var(--dim); font-size: var(--f-xs); font-weight: 400; }
+    .docs-files { list-style: none; padding: 0; margin: 0; }
+    .docs-files li { padding: var(--s3); border-bottom: 1px solid var(--line-soft); font: var(--f-sm)/1.7 var(--mono); color: var(--muted); overflow-wrap: anywhere; }
+    .lab { margin-bottom: var(--s6); }
+    .lab-content { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+    .lab-column { padding: var(--s5) var(--s6) var(--s6); min-width: 0; }
+    .lab-column + .lab-column { border-left: 1px solid var(--line); background: var(--surface-deep); }
+    .editor-heading { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); margin-bottom: var(--s3); }
+    .editor-label { font: var(--f-xs)/1.5 var(--mono); color: var(--cyan); letter-spacing: .7px; }
+    .editor-label.output { color: var(--muted); }
+    .editor { width: 100%; height: 260px; min-height: 160px; resize: vertical; display: block; border: 1px solid var(--line); border-radius: var(--r2); padding: var(--s4); background: var(--surface-deep); color: var(--text); font: var(--f-sm)/1.8 var(--mono); tab-size: 2; }
+    .editor::placeholder { color: var(--dim); }
+    .editor-foot { display: flex; justify-content: space-between; flex-wrap: wrap; gap: var(--s2); color: var(--dim); font-size: var(--f-xs); margin-top: var(--s3); }
+    .lab-actions { display: flex; gap: var(--s3); flex-wrap: wrap; margin-top: var(--s4); }
+    .lab-actions .btn { padding: var(--s2) var(--s3); }
+    .output-box { border: 1px solid var(--line); border-radius: var(--r2); height: 260px; overflow: auto; background: var(--bg); padding: var(--s4); }
+    .output-box pre { margin: 0; color: var(--text); font: var(--f-sm)/1.8 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+    .output-placeholder { color: var(--dim); font-size: var(--f-sm); display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; text-align: center; gap: var(--s3); }
+    .output-placeholder .mono { color: var(--muted); font-size: var(--f-xl); }
+    .lab-feedback { min-height: 25px; color: var(--muted); font-size: var(--f-xs); padding-top: var(--s3); overflow-wrap: anywhere; }
+    .lab-feedback[data-tone="error"] { color: var(--red); }
+    .lab-feedback[data-tone="info"] { color: var(--cyan); }
+    .lab-disclaimer { padding: var(--s3) var(--s6); border-top: 1px solid var(--line); color: var(--muted); font-size: var(--f-xs); background: var(--surface-deep); }
+    .architecture { display: flex; align-items: center; justify-content: center; gap: var(--s5); flex-wrap: wrap; color: var(--dim); font-size: var(--f-xs); padding: var(--s2) 0 var(--s6); }
+    .architecture strong { color: var(--muted); font-weight: 550; margin-right: var(--s2); }
+    .architecture .arrow { font-family: var(--mono); color: var(--cyan); }
+    footer { padding-top: var(--s5); border-top: 1px solid var(--line); display: flex; justify-content: space-between; gap: var(--s4); color: var(--dim); font-size: var(--f-xs); }
+    .skip { position: absolute; left: var(--s4); top: -80px; color: var(--bg); background: var(--cyan); z-index: 10; padding: var(--s3); border-radius: var(--r2); }
+    .skip:focus { top: var(--s4); }
+    @media(min-width:1500px) { .stage { padding: var(--s4) var(--s3); } }
+    @media(max-width:1200px) { .stage-ribbon { grid-template-columns: repeat(5,minmax(0,1fr)); } .hero { gap: var(--s6); } .workspace { grid-template-columns: minmax(0,1.25fr) minmax(0,1fr); } .stage h3 { margin-top: var(--s2); } .stage-state { margin-top: var(--s2); } .operations-note { width: 100%; margin-left: 0; } }
+    @media(max-width:900px) { .shell { padding: var(--s6); } .topbar-inner { padding: var(--s4) var(--s6); } .hero { grid-template-columns: 1fr; gap: var(--s5); } .workspace { grid-template-columns: 1fr; } .side-stack { grid-template-columns: minmax(0,1.25fr) minmax(0,1fr); align-items: start; } .brand-sub,.brand-divider { display: none; } .lab-column { padding: var(--s5); } .tabs { gap: var(--s5); } }
+    @media(max-width:640px) { .shell { padding: var(--s5) var(--s4); } .topbar-inner { padding: var(--s3) var(--s4); align-items: flex-start; flex-wrap: wrap; } .metric-top { flex-wrap: wrap; } .brand-name { font-size: var(--f-md); } .brand-symbol { width: 28px; height: 28px; } .connection { max-width: 170px; gap: var(--s1) var(--s2); } .connection-time { font-size: 10px; width: 100%; text-align: right; } .metrics { grid-template-columns: repeat(2,minmax(0,1fr)); gap: var(--s3); } .metric { padding: var(--s4); } .metric-value { font-size: 25px; } .metric-value.word { font-size: var(--f-md); } .stage-ribbon { grid-template-columns: repeat(2,minmax(0,1fr)); } .stage { display: grid; grid-template-columns: 1fr auto; gap: 0 var(--s2); } .stage-number { grid-column: 1/-1; } .stage h3 { margin: var(--s2) 0 0; } .stage-code { grid-column: 1; } .stage-state { grid-column: 2; grid-row: 2/4; align-self: center; font-size: 10px; max-width: 88px; } .panel-head { padding: var(--s4); } .pipeline-body,.tab-panel,.ci-body { padding: var(--s4); } .tabs { padding: 0 var(--s4); gap: var(--s5); } .side-stack { grid-template-columns: 1fr; } .history { padding: var(--s4); max-height: 400px; } .history-note { padding: var(--s3) var(--s4) 0; } .operations { gap: var(--s2); padding-top: var(--s5); } .operations .btn { flex: 1 1 calc(50% - 8px); padding: var(--s3) var(--s2); } .lab-content { grid-template-columns: 1fr; } .lab-column { padding: var(--s4); } .lab-column + .lab-column { border-left: 0; border-top: 1px solid var(--line); } .lab-disclaimer { padding: var(--s3) var(--s4); } .artifact-grid { grid-template-columns: 1fr; } .repo-card { padding: var(--s4); } .hero h1 { letter-spacing: -.5px; } .human-gate { padding: var(--s3); } .report-totals { gap: var(--s2); } .report-total { padding: var(--s3); } footer { flex-direction: column; gap: var(--s2); } .architecture { gap: var(--s2); justify-content: flex-start; } .architecture .arrow { display: none; } .architecture span:not(.arrow) { width: 100%; } }
+    @media(prefers-reduced-motion:reduce) { *,*::before,*::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">跳至交付证据台</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <svg class="brand-symbol" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M20 3 35 12v16L20 37 5 28V12L20 3Z" stroke="currentColor" stroke-width="1.5"/><path d="m14 13-7 7 7 7m12-14 7 7-7 7m-4-17-4 20" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <div class="brand-name">Qoder<span>SDLC</span></div>
+        <span class="brand-divider" aria-hidden="true"></span><span class="brand-sub">OPENCLAW<br>DELIVERY OBSERVATORY</span>
+      </div>
+      <div class="connection">
+        <span id="liveBadge" class="tag"><span class="dot"></span><span id="liveText">CONNECTING</span></span>
+        <span id="connectionTime" class="connection-time mono dim">正在连接本地服务</span>
+        <button id="refreshButton" class="btn-text" type="button">刷新</button>
+      </div>
+    </div>
+  </header>
+  <main id="main" class="shell">
+    <section class="hero" aria-labelledby="heroTitle">
+      <div>
+        <p class="eyebrow">OPENCLAW × QODER CLI / REAL SDLC LOOP</p>
+        <h1 id="heroTitle">让每一步交付，<br>都<span>有证据。</span></h1>
+        <p class="hero-copy">OpenClaw 提供真实代码仓库，Qoder CLI 推进研发。把需求、失败、修复与交付串成可追溯的真实闭环，而不是一场自动播放的演示。</p>
+        <div class="hero-tags"><span class="tag cyan">LOCAL EXECUTION</span><span class="tag amber">SYNTHETIC DATA · 合成输入</span><span class="tag">HUMAN IN THE LOOP</span></div>
+      </div>
+      <article class="repo-card" aria-label="当前仓库">
+        <div class="repo-title"><span class="eyebrow">WORKING REPOSITORY</span><span id="dirtyBadge" class="badge">状态未知</span></div>
+        <dl class="repo-grid"><dt>BRANCH</dt><dd id="repoBranch">等待仓库状态</dd><dt>HEAD</dt><dd id="repoHead">—</dd><dt>REMOTE</dt><dd id="repoRemote">尚未读取；不代表远端已连接</dd></dl>
+      </article>
+    </section>
+    <div class="notice">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3 21 7v6c0 4-9 8-9 8S3 17 3 13V7l9-4Z" stroke="currentColor" stroke-width="1.5"/><path d="M12 8v5m0 3h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <p><strong>真实执行 · 合成数据</strong>　全部输入仅限合成测试数据；脱敏实验室使用本地 demo adapter，并非上游 OpenClaw gateway 的原生能力。绿色仅用于已返回的事件 / 报告证据；远端 CI、审查与人工验收不作模拟成功。</p>
+    </div>
+    <div id="connectionError" class="notice connection-error" role="status" hidden><span id="connectionErrorText"></span><button id="retryButton" class="btn-text" type="button">重试连接</button></div>
+    <section aria-label="执行操作">
+      <div class="operations">
+        <button class="btn primary" type="button" data-action="verify" data-operation>
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 5 11 7-11 7V5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg><span>运行验收</span>
+        </button>
+        <button class="btn warning" type="button" data-action="reproduce" data-operation>
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 9a8 8 0 1 1 0 6m0-11v5h5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span>复现旧版本缺陷</span>
+        </button>
+        <button class="btn" type="button" data-action="docs" data-operation>
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M14 3H5v18h14V8l-5-5Zm0 0v5h5M8 12h8m-8 4h6" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg><span>生成交付文档</span>
+        </button>
+        <button class="btn" type="button" data-action="sync" data-operation>
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 5v14m10-14v7a5 5 0 0 1-5 5H7" stroke="currentColor" stroke-width="1.7"/><circle cx="7" cy="5" r="2" fill="currentColor"/><circle cx="7" cy="19" r="2" fill="currentColor"/><circle cx="17" cy="5" r="2" fill="currentColor"/></svg><span>同步 PR/CI</span>
+        </button>
+        <span class="operations-note">POST /api/action · 本地工具执行</span>
+      </div>
+      <div id="operationStatus" class="operation-status" role="status" aria-live="polite" aria-atomic="true"><span class="spinner" aria-hidden="true"></span><span id="operationText">选择操作后读取真实执行结果。旧版本复现预期失败；同步 PR/CI 需要本地 gh 与有效登录。</span></div>
+    </section>
+    <section class="metrics" aria-label="交付证据概览">
+      <article class="metric"><div class="metric-top"><span>事件轨迹</span><span class="metric-index">01 / TRACE</span></div><div id="metricEvents" class="metric-value">—</div><p id="metricEventsFoot" class="metric-foot">等待 /api/state</p></article>
+      <article class="metric"><div class="metric-top"><span>测试证据</span><span class="metric-index">02 / TEST</span></div><div id="metricTests" class="metric-value">—</div><p id="metricTestsFoot" class="metric-foot">尚无测试报告</p></article>
+      <article class="metric"><div class="metric-top"><span>代码审查</span><span class="metric-index">03 / REVIEW</span></div><div id="metricReview" class="metric-value word">暂无报告</div><p id="metricReviewFoot" class="metric-foot">未收到审查证据，不宣称 AI 审查完成</p></article>
+      <article class="metric"><div class="metric-top"><span>远端 CI</span><span class="metric-index">04 / REMOTE</span></div><div id="metricCi" class="metric-value word">未连接</div><p id="metricCiFoot" class="metric-foot">本地测试通过 ≠ 远端 CI 通过</p></article>
+    </section>
+    <section class="panel pipeline" aria-labelledby="pipelineTitle">
+      <div class="panel-head"><div><p class="panel-kicker">DELIVERY PIPELINE</p><h2 id="pipelineTitle">从需求到验收，一条证据链</h2></div><span id="pipelineSummary" class="panel-sub">尚无执行记录 · 不自动推进</span></div>
+      <div class="pipeline-body"><div id="stageRibbon" class="stage-ribbon"></div><div class="pipeline-bottom"><div class="legend"><span><i class="dot legend-pass"></i>有证据的通过</span><span><i class="dot legend-fail"></i>失败记录</span><span><i class="dot legend-running"></i>真实运行中</span><span><i class="dot"></i>待执行 / 无证据</span></div><span>阶段取最新记录；完整失败历史保留在右侧</span></div></div>
+    </section>
+    <div class="workspace">
+      <section class="panel proof-panel" aria-labelledby="proofTitle">
+        <div class="panel-head"><div><p class="panel-kicker">EVIDENCE EXPLORER</p><h2 id="proofTitle">交付证据与验收契约</h2></div><span class="tag amber">人工验收 · 待人审核</span></div>
+        <div class="tabs" role="tablist" aria-label="证据分类">
+          <button id="tab-acceptance" class="tab" type="button" role="tab" aria-selected="true" aria-controls="panel-acceptance" tabindex="0" data-tab="acceptance">验收契约</button>
+          <button id="tab-tests" class="tab" type="button" role="tab" aria-selected="false" aria-controls="panel-tests" tabindex="-1" data-tab="tests">测试证据</button>
+          <button id="tab-review" class="tab" type="button" role="tab" aria-selected="false" aria-controls="panel-review" tabindex="-1" data-tab="review">审查记录</button>
+          <button id="tab-docs" class="tab" type="button" role="tab" aria-selected="false" aria-controls="panel-docs" tabindex="-1" data-tab="docs">交付文档</button>
+        </div>
+        <div id="panel-acceptance" class="tab-panel" role="tabpanel" aria-labelledby="tab-acceptance" tabindex="0">
+          <div class="human-gate"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="8" r="4" stroke="currentColor" stroke-width="1.5"/><path d="M4 21v-2a8 8 0 0 1 16 0v2" stroke="currentColor" stroke-width="1.5"/></svg><div><strong>待人审核，不自动放行</strong><p>「运行验收」执行机器可验证的检查；最终交付仍需人核对契约、证据和风险。此面板不会将人工验收自动标记为完成。</p></div></div>
+          <div class="section-label"><h3>功能契约</h3><span id="specVersion" class="tag">VERSION —</span></div><p id="specFeature" class="feature-name">等待功能契约</p><div id="assertionList" class="list"></div>
+        </div>
+        <div id="panel-tests" class="tab-panel" role="tabpanel" aria-labelledby="tab-tests" tabindex="0" hidden><div id="testsContent"></div></div>
+        <div id="panel-review" class="tab-panel" role="tabpanel" aria-labelledby="tab-review" tabindex="0" hidden><div id="reviewContent"></div></div>
+        <div id="panel-docs" class="tab-panel" role="tabpanel" aria-labelledby="tab-docs" tabindex="0" hidden>
+          <p class="small muted">只读工件下载：仅获取服务端已有文件，不会生成或修改内容。没有文件时将展示真实错误。</p>
+          <div class="artifact-grid">
+            <button class="btn artifact" type="button" data-artifact="tests.json" data-operation><span><span class="mono">tests.json</span><small>机器测试结果</small></span><span aria-hidden="true">↓</span></button>
+            <button class="btn artifact" type="button" data-artifact="review.json" data-operation><span><span class="mono">review.json</span><small>代码审查记录</small></span><span aria-hidden="true">↓</span></button>
+            <button class="btn artifact" type="button" data-artifact="CHANGELOG.md" data-operation><span><span class="mono">CHANGELOG.md</span><small>变更日志</small></span><span aria-hidden="true">↓</span></button>
+            <button class="btn artifact" type="button" data-artifact="SUMMARY.md" data-operation><span><span class="mono">SUMMARY.md</span><small>交付摘要</small></span><span aria-hidden="true">↓</span></button>
+          </div><div id="docsContent"></div>
+        </div>
+      </section>
+      <aside class="side-stack" aria-label="执行轨迹与远端状态">
+        <section class="panel" aria-labelledby="historyTitle"><div class="panel-head"><div><p class="panel-kicker">EXECUTION JOURNAL</p><h2 id="historyTitle">失败 → 修复 → 再验证</h2></div><span id="historyCount" class="tag">0 EVENTS</span></div><p class="history-note">按真实时间升序展示；未发生的步骤不会补造。</p><div id="history" class="history"></div></section>
+        <section class="panel" aria-labelledby="ciTitle"><div class="panel-head"><div><p class="panel-kicker">REMOTE CHECKS</p><h2 id="ciTitle">PR / CI 证据</h2></div><span class="tag">GH REQUIRED</span></div><div id="ciContent" class="ci-body"></div></section>
+      </aside>
+    </div>
+    <section class="panel lab" aria-labelledby="labTitle">
+      <div class="panel-head"><div><p class="panel-kicker">REDACTION LAB / DEMO ADAPTER</p><h2 id="labTitle">合成数据，真实处理</h2><p class="panel-sub">载入 fixture → 编辑 JSON 行 → 调用本地处理接口 → 查看返回值</p></div><span class="tag amber">SYNTHETIC DATA ONLY</span></div>
+      <div class="lab-content">
+        <div class="lab-column"><div class="editor-heading"><label class="editor-label" for="rowsInput">01 / INPUT ROWS</label><span id="inputMeta" class="small dim">未载入</span></div><textarea id="rowsInput" class="editor" spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="inputHelp labFeedback" placeholder="点击「载入合成样例」，或输入 JSON 数组。&#10;每个元素为一行数据。仅使用虚构姓名、号码及其他合成字段。"></textarea><div class="editor-foot"><span id="inputHelp">输入必须是 JSON 数组；不写入浏览器持久化存储。</span><span class="mono">POST /api/process</span></div><div class="lab-actions"><button id="sampleButton" class="btn" type="button" data-operation>载入合成样例</button><button id="processButton" class="btn primary" type="button" data-operation>执行脱敏处理 →</button></div><p id="labFeedback" class="lab-feedback" role="status" aria-live="polite">样例通过 GET /api/sample 获取，不内置伪造处理结果。</p></div>
+        <div class="lab-column"><div class="editor-heading"><span class="editor-label output">02 / PIPELINE OUTPUT</span><span id="outputMeta" class="small dim">等待调用</span></div><div class="output-box" tabindex="0" aria-label="服务端处理结果"><div id="outputPlaceholder" class="output-placeholder"><span class="mono" aria-hidden="true">{ }</span><span>输出由服务端返回<br>此处不预演脱敏结果</span></div><pre id="outputJson" hidden></pre></div><p class="lab-feedback">原样格式化展示接口 JSON；以实际返回字段验证处理结果。</p></div>
+      </div><p class="lab-disclaimer">能力边界：这里展示的是独立 demo adapter 的输入 / 输出验证，不代表已接入上游 gateway。请勿输入真实个人信息、密钥或生产数据；提交后数据会发送至本地服务。</p>
+    </section>
+    <div class="architecture" aria-label="职责分工"><span><strong>OpenClaw</strong>真实仓库 / 演示适配器</span><span class="arrow" aria-hidden="true">→</span><span><strong>Qoder CLI</strong>研发执行 / 证据产出</span><span class="arrow" aria-hidden="true">→</span><span><strong>本地证据台</strong>事件 / 报告 / 只读工件</span><span class="arrow" aria-hidden="true">→</span><span><strong>人工</strong>最终审核 / 交付决策</span></div>
+    <footer><span>QODER SDLC × OPENCLAW　/　证据先于结论</span><span class="mono">GET /api/state · 2s polling · no simulated progress</span></footer>
+  </main>
+  <script>
+    'use strict';
+    (() => {
+      const $ = id => document.getElementById(id);
+      const stages = [
+        ['spec','需求契约'],['develop','研发实现'],['test','测试验证'],['feedback','缺陷反馈'],['repair','修复迭代'],
+        ['pr','PR 交付'],['ci','远端 CI'],['review','代码审查'],['docs','交付文档'],['acceptance','人工验收']
+      ];
+      const actionNames = {verify:'运行验收',reproduce:'复现旧版本缺陷',docs:'生成交付文档',sync:'同步 PR/CI'};
+      const allowedArtifacts = new Set(['tests.json','review.json','CHANGELOG.md','SUMMARY.md']);
+      const statusNames = {passed:'通过',failed:'失败',running:'运行中',pending:'待执行',info:'记录'};
+      let state = {repo:{},events:[],reports:{},spec:{}};
+      let connected = false;
+      let stateInFlight = false;
+      let signature = '';
+      let lastRead = null;
+      let busy = false;
+      let editVersion = 0;
+      let pollTimer;
+      let failedReads = 0;
+
+      function text(value, fallback = '—') {
+        if (value === null || value === undefined || value === '') return fallback;
+        if (typeof value === 'object') {
+          try { return JSON.stringify(value, null, 2); } catch (_) { return fallback; }
+        }
+        return String(value);
+      }
+      function array(value) { return Array.isArray(value) ? value : []; }
+      function object(value) { return value && typeof value === 'object' && !Array.isArray(value) ? value : null; }
+      function node(tag, className, value) {
+        const el = document.createElement(tag);
+        if (className) el.className = className;
+        if (value !== undefined) el.textContent = text(value, '');
+        return el;
+      }
+      function status(value) {
+        const s = String(value || '').toLowerCase();
+        if (['passed','success','successful'].includes(s)) return 'passed';
+        if (['failed','failure','error','timed_out','cancelled','canceled'].includes(s)) return 'failed';
+        if (['running','in_progress'].includes(s)) return 'running';
+        if (['pending','queued','waiting','requested'].includes(s)) return 'pending';
+        return 'info';
+      }
+      function count(value) { return typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : null; }
+      function dateValue(value) {
+        if (value === null || value === undefined || value === '') return null;
+        const d = new Date(value);
+        return Number.isNaN(d.getTime()) ? null : d;
+      }
+      function time(value) {
+        const d = dateValue(value);
+        return d ? d.toLocaleString('zh-CN',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}) : text(value,'时间未提供');
+      }
+      function shortHead(value) { return value ? String(value).slice(0,12) : '未标识'; }
+      function reportAge(report) {
+        if (report && report.stale === true) return 'stale';
+        if (!report || !report.head) return 'unknown';
+        if (!state.repo.head) return 'unknown';
+        const a = String(report.head), b = String(state.repo.head);
+        return a === b || (Math.min(a.length,b.length) >= 7 && (a.startsWith(b) || b.startsWith(a))) ? 'current' : 'stale';
+      }
+      function hasReview(report) { return !!(report && (report.head || report.time || Array.isArray(report.findings) || report.status)); }
+      function hasCi(report) { return !!(report && (array(report.checks).length || (report.url && report.status && status(report.status) !== 'pending'))); }
+      function testStatus(report) {
+        if (!report) return 'pending';
+        if (count(report.failed) !== null && report.failed > 0) return 'failed';
+        if (count(report.total) !== null && report.total > 0 && report.failed === 0 && report.passed === report.total) return 'passed';
+        return 'info';
+      }
+      function provedStatus(value, report) {
+        const s = status(value);
+        return s === 'passed' && reportAge(report) !== 'current' ? 'info' : s;
+      }
+      function reportIsLatest(report, event) {
+        if (!event) return true;
+        if (event.evidence && status(event.status) !== 'running') return true;
+        const reportTime = dateValue(report.time), eventTime = dateValue(event.time);
+        if (reportTime && eventTime) return reportTime.getTime() >= eventTime.getTime();
+        // Do not let an older report conceal a new execution or failure event.
+        return !['running','failed'].includes(status(event.status));
+      }
+      function ciStatus(report) {
+        if (!hasCi(report)) return 'pending';
+        const checks = array(report.checks);
+        const conclusions = checks.map(c => object(c) ? status(c.conclusion || c.status) : 'info');
+        if (conclusions.includes('failed')) return 'failed';
+        if (conclusions.includes('running')) return 'running';
+        if (conclusions.includes('pending')) return 'pending';
+        return status(report.status);
+      }
+      function badge(value, label) {
+        const el = node('span','badge',label || statusNames[value] || '记录');
+        el.dataset.status = value;
+        return el;
+      }
+      function empty(title, detail) {
+        const el = node('div','empty');
+        el.append(node('span','empty-mark','—'),node('strong','',title),node('p','',detail));
+        return el;
+      }
+      function reportMeta(report, target) {
+        const age = reportAge(report);
+        const meta = node('div','report-meta');
+        meta.append(node('span','',`HEAD ${text(report.head,'未标识')}`),node('span','',time(report.time)));
+        target.append(meta);
+        if (age !== 'current') target.append(node('p','stale-note',age === 'stale' ? '这是其他提交的历史报告，不能证明当前 HEAD 已通过。请重新运行或同步对应证据。' : '报告或仓库尚未标识提交，无法确认与当前 HEAD 一致；不标记为当前通过。'));
+      }
+      function details(value, label = '查看原始证据') {
+        const el = node('details','evidence-detail');
+        el.append(node('summary','',label),node('pre','detail-text',value));
+        return el;
+      }
+      function orderedEvents() {
+        return array(state.events).filter(object).map((event,index) => ({event,index})).sort((a,b) => {
+          const ta = dateValue(a.event.time), tb = dateValue(b.event.time);
+          return ta && tb ? ta.getTime() - tb.getTime() || a.index - b.index : a.index - b.index;
+        }).map(item => item.event);
+      }
+      function eventStatus(event) {
+        const s = status(event.status);
+        // A passed flag alone is not evidence. Evidence remains literal server text.
+        if (s === 'passed' && !(typeof event.evidence === 'string' && event.evidence.trim())) return 'info';
+        return s;
+      }
+      function renderRepo() {
+        const repo = state.repo;
+        $('repoBranch').textContent = text(repo.branch,'等待仓库状态');
+        $('repoHead').textContent = text(repo.head,'—');
+        $('repoRemote').textContent = text(repo.remote,'未配置 remote；远端 CI 未获证明');
+        $('dirtyBadge').textContent = repo.dirty === true ? '工作区有变更' : repo.dirty === false ? '工作区干净' : '状态未知';
+        $('dirtyBadge').dataset.status = repo.dirty === true ? 'pending' : 'info';
+      }
+      function renderMetrics(events) {
+        $('metricEvents').textContent = String(events.length);
+        const failures = events.filter(e => status(e.status) === 'failed').length;
+        const repairs = events.filter(e => e.stage === 'repair').length;
+        $('metricEventsFoot').textContent = `${failures} 条失败记录 · ${repairs} 条修复记录`;
+        const tests = object(state.reports.tests);
+        const testsValue = $('metricTests');
+        testsValue.className = 'metric-value';
+        if (tests) {
+          testsValue.textContent = `${text(count(tests.passed))} / ${text(count(tests.total))}`;
+          const ts = testStatus(tests);
+          if (ts === 'passed' && reportAge(tests) === 'current') testsValue.classList.add('evidence-pass');
+          if (ts === 'failed') testsValue.classList.add('evidence-fail');
+          $('metricTestsFoot').textContent = `${text(count(tests.failed))} 失败 · HEAD ${shortHead(tests.head)}${reportAge(tests) === 'current' ? '' : ' · 非当前证据'}`;
+        } else {
+          testsValue.textContent = '—';
+          $('metricTestsFoot').textContent = '尚无测试报告 · 点击运行验收';
+        }
+        const ai = object(state.reports.aiReview);
+        const review = ai || object(state.reports.review);
+        const reviewValue = $('metricReview');
+        reviewValue.className = 'metric-value word';
+        if (hasReview(review)) {
+          const rs = provedStatus(review.status,review);
+          reviewValue.textContent = rs === 'passed' ? '有通过记录' : rs === 'failed' ? '存在问题' : rs === 'running' ? '审查运行中' : '已有审查记录';
+          if (rs === 'passed') reviewValue.classList.add('evidence-pass');
+          if (rs === 'failed') reviewValue.classList.add('evidence-fail');
+          $('metricReviewFoot').textContent = `${ai ? '独立 Qoder AI Review' : '确定性规则 · AI 待审'} · ${array(review.findings).length} 条发现 · HEAD ${shortHead(review.head)}`;
+        } else {
+          reviewValue.textContent = '暂无报告';
+          $('metricReviewFoot').textContent = '未收到审查证据，不宣称 AI 审查完成';
+        }
+        const ci = object(state.reports.ci);
+        const ciValue = $('metricCi');
+        ciValue.className = 'metric-value word';
+        if (hasCi(ci)) {
+          const cs = provedStatus(ciStatus(ci),ci);
+          ciValue.textContent = cs === 'passed' ? '有通过证据' : cs === 'failed' ? '检查失败' : cs === 'running' ? '检查运行中' : cs === 'pending' ? '检查待完成' : '已有 CI 记录';
+          if (cs === 'passed') ciValue.classList.add('evidence-pass');
+          if (cs === 'failed') ciValue.classList.add('evidence-fail');
+          $('metricCiFoot').textContent = `演示模块 · ${array(ci.checks).length} 个检查 · HEAD ${shortHead(ci.head)}${reportAge(ci) === 'current' ? '' : ' · 非当前证据'}`;
+        } else {
+          ciValue.textContent = '未连接';
+          $('metricCiFoot').textContent = '本地测试通过 ≠ 远端 CI 通过';
+        }
+      }
+      function renderStages(events) {
+        const ribbon = $('stageRibbon');
+        const elements = stages.map(([code,title],i) => {
+          const latest = events.filter(e => e.stage === code).at(-1);
+          let s = latest ? eventStatus(latest) : 'pending';
+          let label = latest ? statusNames[s] : '待执行';
+          if (latest && status(latest.status) === 'passed' && s !== 'passed') label = '完成标记 · 缺证据';
+          if (code === 'test' && object(state.reports.tests) && reportIsLatest(state.reports.tests,latest)) {
+            const report = state.reports.tests;
+            s = provedStatus(testStatus(report),report);
+            label = s === 'info' ? '报告待核对' : statusNames[s];
+          }
+          if (code === 'review') {
+            const report = object(state.reports.aiReview) || object(state.reports.review);
+            if (hasReview(report) && reportIsLatest(report,latest)) { s = provedStatus(report.status,report); label = s === 'info' ? '已有审查记录' : statusNames[s]; if (!state.reports.aiReview && s === 'passed') { s = 'info'; label = '规则通过 · AI 待审'; } }
+            else if (!hasReview(report) && (!latest || !['running','failed'].includes(status(latest.status)))) { s = 'pending'; label = '暂无审查报告'; }
+          }
+          if (code === 'ci') {
+            const report = object(state.reports.ci);
+            if (hasCi(report) && reportIsLatest(report,latest)) { s = provedStatus(ciStatus(report),report); label = s === 'info' ? '已有 CI 记录' : statusNames[s]; }
+            else if (!hasCi(report) && (!latest || !['running','failed'].includes(status(latest.status)))) { s = 'pending'; label = '未连接'; }
+          }
+          if (code === 'docs' && array(state.reports.docs && state.reports.docs.files).length && reportIsLatest(state.reports.docs,latest)) {
+            const report = state.reports.docs;
+            s = reportAge(report) === 'current' ? 'passed' : 'info'; label = s === 'passed' ? '工件已记录' : '历史工件';
+          }
+          if (code === 'acceptance') { s = 'pending'; label = '待人审核'; }
+          const el = node('article','stage');
+          el.dataset.stage = code; el.dataset.status = s;
+          const num = node('div','stage-number'); num.append(node('span','',String(i+1).padStart(2,'0')),node('span','dot'));
+          el.append(num,node('h3','',title),node('span','stage-code',code.toUpperCase()),node('p','stage-state',label));
+          el.title = code === 'acceptance' ? '人工验收始终等待审核；机器检查不会自动放行' : '阶段状态来自真实事件或报告；原始内容请在证据面板中核对';
+          return el;
+        });
+        ribbon.replaceChildren(...elements);
+        const latest = events.at(-1);
+        $('pipelineSummary').textContent = latest ? `最近记录 ${time(latest.time)} · ${text(latest.stage)}` : '尚无执行记录 · 不自动推进';
+      }
+      function renderSpec() {
+        const spec = state.spec;
+        $('specVersion').textContent = `VERSION ${text(spec.version)}`;
+        $('specFeature').textContent = text(spec.feature,'等待功能契约');
+        const list = $('assertionList');
+        const assertions = array(spec.asserts);
+        if (!assertions.length) { list.replaceChildren(empty('尚无验收条款','等待服务端 spec.asserts；请先准备功能契约，再运行验收检查。')); return; }
+        list.replaceChildren(...assertions.map(item => {
+          const a = object(item) || {title:item};
+          const card = node('article','evidence-card');
+          const head = node('div','evidence-card-head');
+          const title = node('div'); title.append(node('span','id-label',text(a.id,'ASSERTION')),node('h3','evidence-title',text(a.title,'未命名条款')));
+          head.append(title,badge('pending','待人核对')); card.append(head);
+          const lines = array(a.asserts);
+          if (lines.length) { const ul = node('ul','assertions'); lines.forEach(line => ul.append(node('li','',line))); card.append(ul); }
+          return card;
+        }));
+      }
+      function renderTests() {
+        const target = $('testsContent'); target.replaceChildren();
+        const reproduced = object(state.reports.reproduction);
+        if (reproduced) {
+          const section = node('section','evidence-card');
+          section.append(node('h3','evidence-title','历史快照复现 · 不修改当前实现'),node('p','small muted',`${reproduced.passed}/${reproduced.total} 通过，${reproduced.failed} 失败。以下是实际断言差异，所有号码均为合成样例。`));
+          for (const item of array(reproduced.cases).filter(item => item.status === 'failed')) section.append(node('h3','evidence-title',`${item.id} · ${item.title}`),node('pre','detail-text',item.detail));
+          target.append(section);
+        }
+        const report = object(state.reports.tests);
+        if (!report) { target.append(empty('尚无测试证据','点击「运行验收」执行本地检查；报告返回前不展示通过率或模拟用例。')); return; }
+        reportMeta(report,target);
+        const totals = node('div','report-totals');
+        [['passed','通过'],['failed','失败'],['total','总计']].forEach(([key,label]) => {
+          const item = node('div','report-total');
+          const number = node('strong','',text(count(report[key])));
+          if (key === 'passed' && report.passed > 0 && reportAge(report) === 'current') number.className = 'evidence-pass';
+          if (key === 'failed' && report.failed > 0) number.className = 'evidence-fail';
+          item.append(number,node('span','',label)); totals.append(item);
+        });
+        target.append(totals);
+        const cases = array(report.cases);
+        if (!cases.length) { target.append(empty('报告未列出用例明细','汇总来自服务端；可下载 tests.json 核查完整工件。')); return; }
+        const list = node('div','list');
+        cases.forEach(item => {
+          const c = object(item) || {title:item};
+          const card = node('article','evidence-card');
+          const head = node('div','evidence-card-head');
+          const title = node('div'); title.append(node('span','id-label',text(c.id,'CASE')),node('h3','evidence-title',text(c.title,'未命名用例')));
+          const s = provedStatus(c.status,report);
+          head.append(title,badge(s,status(c.status) === 'passed' && s === 'info' ? '历史 / 提交未核对' : statusNames[s]));
+          card.append(head);
+          if (c.detail) card.append(node('pre','detail-text',c.detail));
+          list.append(card);
+        }); target.append(list);
+      }
+      function renderReview() {
+        const target = $('reviewContent'); target.replaceChildren();
+        for (const [key,title] of [['review','确定性规则审查（非 AI）'],['aiReview','独立 Qoder AI Review']]) {
+          const section = node('section','evidence-card');
+          section.append(node('h3','evidence-title',title));
+          const report = object(state.reports[key]);
+          if (!hasReview(report)) { section.append(empty('尚无有效报告','等待真实执行或独立 reviewer 结果；不模拟审查通过。')); target.append(section); continue; }
+          reportMeta(report,section);
+          section.append(badge(provedStatus(report.status,report),text(report.status,'未提供')));
+          const findings = array(report.findings);
+          if (!findings.length) section.append(node('p','small muted','报告无发现条目；不代替最终人审。'));
+          for (const item of findings) {
+            const f = object(item) || {message:item};
+            const card = node('article','evidence-card');
+            const head = node('div','evidence-card-head');
+            head.append(node('span','id-label',`${text(f.file,'文件未提供')}:${text(f.line)}`),badge(['P1','P2'].includes(f.severity) ? 'failed' : 'pending',text(f.severity,'未分级')));
+            card.append(head,node('p','evidence-title',text(f.message,'未提供说明'))); section.append(card);
+          }
+          target.append(section);
+        }
+      }
+      function renderDocs() {
+        const target = $('docsContent'); target.replaceChildren();
+        const report = object(state.reports.docs);
+        if (!report || !array(report.files).length) { target.append(empty('尚无交付文档记录','点击「生成交付文档」后查看真实 files 清单；工件下载失败会显示错误，不会补造文档。')); return; }
+        reportMeta(report,target);
+        target.append(node('h3','', '服务端记录的文件'));
+        const ul = node('ul','docs-files');
+        array(report.files).forEach(file => ul.append(node('li','',file))); target.append(ul);
+      }
+      function renderHistory(events) {
+        const target = $('history');
+        $('historyCount').textContent = `${events.length} EVENTS`;
+        if (!events.length) { target.replaceChildren(empty('真实轨迹将在这里出现','运行验收或复现旧版本缺陷后，读取带时间戳的失败、反馈、修复与验证事件。')); return; }
+        const wasAtBottom = target.scrollHeight - target.scrollTop - target.clientHeight < 40;
+        const oldScroll = target.scrollTop;
+        const openIds = new Set(Array.from(target.querySelectorAll('details[open]')).map(el => el.dataset.eventKey));
+        target.replaceChildren(...events.map((event,index) => {
+          const item = node('article','timeline-item');
+          const s = eventStatus(event); item.dataset.status = s;
+          const top = node('div','timeline-top');
+          const stamp = node('time','timeline-time',time(event.time));
+          const d = dateValue(event.time); if (d) stamp.dateTime = d.toISOString();
+          const stageName = stages.find(([code]) => code === event.stage);
+          const label = status(event.status) === 'passed' && s !== 'passed' ? '完成标记 · 无证据' : statusNames[s];
+          top.append(stamp,badge(s,`${stageName ? stageName[1] : text(event.stage,'事件')} · ${label}`));
+          item.append(top,node('h3','timeline-title',text(event.title,'未命名事件')));
+          if (event.detail) item.append(node('p','timeline-detail',event.detail));
+          if (typeof event.evidence === 'string' && event.evidence.trim()) {
+            const detail = details(event.evidence);
+            detail.dataset.eventKey = String(event.id ?? index);
+            detail.open = openIds.has(detail.dataset.eventKey);
+            item.append(detail);
+          } else item.append(node('p','timeline-detail dim','未提供原始事件证据'));
+          return item;
+        }));
+        target.scrollTop = wasAtBottom ? target.scrollHeight : oldScroll;
+      }
+      function renderCi() {
+        const target = $('ciContent'); target.replaceChildren();
+        const report = object(state.reports.ci);
+        if (!hasCi(report)) {
+          const summary = node('div','ci-summary'); summary.append(node('strong','muted','未连接'),badge('pending','等待证据'));
+          target.append(summary,node('p','small muted','尚无远端检查证据。点击「同步 PR/CI」读取真实记录；需要本地 gh、有效登录与对应仓库权限。未配置或同步失败不会显示成功。')); return;
+        }
+        const s = provedStatus(ciStatus(report),report);
+        const summary = node('div','ci-summary'); summary.append(node('strong',s === 'passed' ? 'evidence-pass' : s === 'failed' ? 'evidence-fail' : '', '已收到 CI 记录'),badge(s,s === 'info' ? '待核对' : statusNames[s]));
+        target.append(summary,node('p','small muted','此处仅汇总 Agent SDLC 演示模块；OpenClaw 全仓检查与最终合并条件请在 PR 上另行审核。')); reportMeta(report,target);
+        if (report.url) target.append(node('p','ci-link',report.url));
+        const checks = array(report.checks);
+        if (!checks.length) target.append(node('p','small muted','报告尚未列出 checks；不推测检查结果。'));
+        checks.forEach(item => {
+          const c = object(item) || {name:item};
+          const row = node('div','ci-check'); const info = node('div','ci-check-name',text(c.name,'未命名检查'));
+          if (c.link) info.append(node('p','ci-link',c.link));
+          const raw = c.conclusion || c.status;
+          row.append(info,badge(provedStatus(raw,report),text(raw,'未提供'))); target.append(row);
+        });
+      }
+      function render() {
+        const events = orderedEvents();
+        renderRepo(); renderMetrics(events); renderStages(events); renderSpec(); renderTests(); renderReview(); renderDocs(); renderHistory(events); renderCi();
+      }
+      function connectionState(ok, error) {
+        connected = ok;
+        $('liveBadge').className = ok ? 'tag cyan' : 'tag amber';
+        $('liveText').textContent = ok ? 'LIVE' : 'OFFLINE';
+        $('connectionTime').textContent = ok ? `读取 ${time(lastRead)}` : lastRead ? `最后读取 ${time(lastRead)}` : '尚未取得真实状态';
+        $('connectionError').hidden = ok;
+        if (!ok) {
+          const hint = location.protocol === 'file:' ? '请通过本地服务的 http 地址打开此页面，而不是直接打开 HTML 文件。' : '请检查本地服务是否运行、端口是否正确，再点击重试；已有记录仅为上次读取的快照。';
+          $('connectionErrorText').textContent = `状态读取失败${failedReads > 1 ? `（连续 ${failedReads} 次）` : ''}：${error} ${hint}`;
+        }
+      }
+      async function request(url, options = {}, timeout = 15000) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(),timeout);
+        try {
+          const response = await fetch(url,{...options,signal:controller.signal,cache:'no-store',headers:{Accept:'application/json',...(options.body ? {'Content-Type':'application/json'} : {}),...(options.headers || {})}});
+          const body = await response.text();
+          let data;
+          try { data = JSON.parse(body); } catch (_) {
+            if (!response.ok) throw new Error(`HTTP ${response.status} ${response.statusText}；接口未返回 JSON 错误说明`);
+            throw new Error('接口未返回有效 JSON；请确认本地 API 路由，而不是静态文件服务');
+          }
+          if (!response.ok) throw new Error(text(data && (data.message || data.error),`HTTP ${response.status} ${response.statusText}`));
+          return data;
+        } catch (error) {
+          if (error.name === 'AbortError') throw new Error('请求超时；服务端任务可能仍在执行，请先查看事件记录再重试');
+          if (error instanceof TypeError) throw new Error('无法访问本地 API；请检查服务地址和网络连接');
+          throw error;
+        } finally { clearTimeout(timer); }
+      }
+      async function readState() {
+        if (stateInFlight) return;
+        stateInFlight = true;
+        $('refreshButton').disabled = true;
+        $('retryButton').disabled = true;
+        try {
+          const data = await request('/api/state',{},7000);
+          if (!object(data) || (!object(data.repo) && !Array.isArray(data.events))) throw new Error('/api/state 返回结构不正确，请检查服务端响应');
+          const normalized = {repo:object(data.repo) || {},events:array(data.events),reports:object(data.reports) || {},spec:object(data.spec) || {}};
+          const nextSignature = JSON.stringify(normalized);
+          lastRead = new Date(); failedReads = 0;
+          connectionState(true);
+          if (signature !== nextSignature) { state = normalized; render(); signature = nextSignature; }
+        } catch (error) {
+          failedReads += 1;
+          connectionState(false,error.message);
+        } finally {
+          stateInFlight = false;
+          $('refreshButton').disabled = false;
+          $('retryButton').disabled = false;
+        }
+      }
+      function feedback(message, tone = 'info') {
+        $('operationStatus').dataset.tone = tone;
+        $('operationText').textContent = message;
+      }
+      function labFeedback(message, tone = 'info') {
+        $('labFeedback').dataset.tone = tone;
+        $('labFeedback').textContent = message;
+      }
+      async function operation(button, label, work, lab = false) {
+        if (busy) return;
+        busy = true;
+        const originalLabel = button.textContent;
+        const labelElement = button.querySelector('span:last-child');
+        const useLabel = button.hasAttribute('data-action') && labelElement;
+        if (useLabel) labelElement.textContent = '执行中…';
+        else if (!button.hasAttribute('data-artifact')) button.textContent = '请求中…';
+        document.querySelectorAll('[data-operation]').forEach(el => el.disabled = true);
+        button.setAttribute('aria-busy','true');
+        feedback(`${label}：正在等待真实接口结果，请勿重复提交。`,'busy');
+        if (lab) labFeedback(`${label}：请求中…`);
+        try { await work(); }
+        catch (error) {
+          let hint = '请检查本地服务和事件记录后重试。';
+          if (button.dataset.action === 'sync') hint = '请确认本地 gh 已安装并完成登录、remote 正确且有仓库权限；不会回退为模拟成功。';
+          if (button.dataset.artifact) hint = '工件可能尚未生成；请先运行对应检查或生成文档，再重试下载。';
+          const message = `${label}失败：${error.message} ${hint}`;
+          feedback(message,'error');
+          if (lab) labFeedback(message,'error');
+          if (button.id === 'processButton') clearOutput('处理失败 · 无输出');
+        } finally {
+          busy = false;
+          if (useLabel) labelElement.textContent = actionNames[button.dataset.action];
+          else if (!button.hasAttribute('data-artifact')) button.textContent = originalLabel;
+          button.removeAttribute('aria-busy');
+          document.querySelectorAll('[data-operation]').forEach(el => el.disabled = false);
+        }
+      }
+      document.querySelectorAll('[data-action]').forEach(button => {
+        button.addEventListener('click',() => {
+          const action = button.dataset.action;
+          operation(button,actionNames[action],async () => {
+            const result = await request('/api/action',{method:'POST',body:JSON.stringify({action})},120000);
+            if (!object(result) || result.ok !== true) throw new Error(text(result && (result.message || result.error),'服务端未确认操作完成'));
+            const note = action === 'reproduce' ? ' 旧版本复现的非零退出是预期失败，具体失败以新增事件与证据为准。' : action === 'verify' ? ' 这不是人工放行；请核对当前 HEAD 的测试报告。' : ' 结论以返回的报告与工件为准。';
+            feedback(`${actionNames[action]}请求已完成：${text(result.message,'服务端已确认')}${note}`);
+            await readState();
+          });
+        });
+      });
+      function selectTab(name, focus = false) {
+        document.querySelectorAll('[data-tab]').forEach(button => {
+          const selected = button.dataset.tab === name;
+          button.setAttribute('aria-selected',String(selected)); button.tabIndex = selected ? 0 : -1;
+          $('panel-' + button.dataset.tab).hidden = !selected;
+          if (selected && focus) button.focus();
+        });
+      }
+      const tabButtons = Array.from(document.querySelectorAll('[data-tab]'));
+      tabButtons.forEach((button,index) => {
+        button.addEventListener('click',() => selectTab(button.dataset.tab));
+        button.addEventListener('keydown',event => {
+          let next = index;
+          if (event.key === 'ArrowRight') next = (index + 1) % tabButtons.length;
+          else if (event.key === 'ArrowLeft') next = (index + tabButtons.length - 1) % tabButtons.length;
+          else if (event.key === 'Home') next = 0;
+          else if (event.key === 'End') next = tabButtons.length - 1;
+          else return;
+          event.preventDefault(); selectTab(tabButtons[next].dataset.tab,true);
+        });
+      });
+      function clearOutput(message = '输入已变更，请重新处理') {
+        $('outputJson').textContent = ''; $('outputJson').hidden = true;
+        $('outputPlaceholder').hidden = false; $('outputMeta').textContent = message;
+      }
+      $('rowsInput').addEventListener('input',() => {
+        editVersion += 1;
+        $('inputMeta').textContent = `已编辑 · ${$('rowsInput').value.length} 字符`;
+        clearOutput();
+      });
+      $('sampleButton').addEventListener('click',() => {
+        const button = $('sampleButton');
+        operation(button,'载入合成样例',async () => {
+          const version = editVersion;
+          const sample = await request('/api/sample');
+          const rows = Array.isArray(sample) ? sample : sample && sample.rows;
+          if (!Array.isArray(rows)) throw new Error('样例接口需要返回数组或 {rows: 数组}');
+          if (version !== editVersion) { feedback('样例已返回，但你正在编辑；为保护输入，未覆盖当前内容。'); labFeedback('未覆盖编辑内容。需要样例时请再次点击载入。'); return; }
+          $('rowsInput').value = JSON.stringify(rows,null,2); editVersion += 1;
+          $('inputMeta').textContent = `${rows.length} 行 · SYNTHETIC`;
+          clearOutput('样例已载入，等待处理');
+          feedback(`已从 /api/sample 载入 ${rows.length} 行合成样例；尚未处理。`);
+          labFeedback(`已载入 ${rows.length} 行。可编辑后执行处理；请仅使用合成数据。`);
+        },true);
+      });
+      $('processButton').addEventListener('click',() => {
+        const button = $('processButton');
+        operation(button,'脱敏处理',async () => {
+          let rows;
+          try { rows = JSON.parse($('rowsInput').value); } catch (_) { throw new Error('输入不是有效 JSON；请载入样例或修正引号、逗号及括号'); }
+          if (!Array.isArray(rows)) throw new Error('输入必须是 JSON 数组，例如由「载入合成样例」获取的行数组');
+          const version = editVersion;
+          clearOutput('处理请求中');
+          const result = await request('/api/process',{method:'POST',body:JSON.stringify({rows})},30000);
+          if (object(result) && result.ok === false) throw new Error(text(result.message || result.error,'处理接口返回失败'));
+          if (version !== editVersion) { feedback('处理接口已返回，但输入已变更；未展示旧输入的输出，请重新处理。'); labFeedback('输入在请求期间发生变更，旧输出已丢弃。请重新执行。'); return; }
+          $('outputJson').textContent = JSON.stringify(result,null,2);
+          $('outputJson').hidden = false; $('outputPlaceholder').hidden = true;
+          $('outputMeta').textContent = `API 返回 · ${time(new Date())}`;
+          $('inputMeta').textContent = `${rows.length} 行 · 当前输入`;
+          feedback(`处理接口已返回 ${rows.length} 行输入的结果；请核对实际输出，不代表 SDLC 验收已通过。`);
+          labFeedback('已展示真实接口返回值。输入 / 输出仅在当前页面内存中使用。');
+        },true);
+      });
+      document.querySelectorAll('[data-artifact]').forEach(button => {
+        button.addEventListener('click',() => {
+          const name = button.dataset.artifact;
+          if (!allowedArtifacts.has(name)) return;
+          operation(button,`下载 ${name}`,async () => {
+            const controller = new AbortController(); const timer = setTimeout(() => controller.abort(),20000);
+            try {
+              const response = await fetch('/api/artifact?name=' + encodeURIComponent(name),{signal:controller.signal,cache:'no-store'});
+              if (!response.ok) {
+                let message = `HTTP ${response.status} ${response.statusText}`;
+                try { const result = await response.json(); message = text(result.message || result.error,message); } catch (_) { /* Preserve the actual HTTP error. */ }
+                throw new Error(message);
+              }
+              const contentType = response.headers.get('content-type') || '';
+              if (contentType.includes('text/html')) throw new Error('接口返回 HTML 而不是工件；请检查 API 路由');
+              const blob = await response.blob();
+              if (blob.size === 0) throw new Error('服务端返回空工件');
+              const url = URL.createObjectURL(blob);
+              const link = node('a'); link.href = url; link.download = name; link.hidden = true;
+              document.body.append(link); link.click(); link.remove();
+              setTimeout(() => URL.revokeObjectURL(url),10000);
+              feedback(`已取得 ${name}（${blob.size} 字节）并请求浏览器下载；这是只读工件操作。`);
+            } catch (error) {
+              if (error.name === 'AbortError') throw new Error('下载超时，请检查本地服务后重试');
+              if (error instanceof TypeError) throw new Error('无法访问工件接口，请检查本地服务地址');
+              throw error;
+            } finally { clearTimeout(timer); }
+          });
+        });
+      });
+      $('refreshButton').addEventListener('click',readState);
+      $('retryButton').addEventListener('click',readState);
+      window.addEventListener('pagehide',() => {
+        clearInterval(pollTimer);
+        $('rowsInput').value = ''; clearOutput('等待调用'); editVersion += 1;
+      });
+      window.addEventListener('pageshow',event => {
+        if (event.persisted) { readState(); clearInterval(pollTimer); pollTimer = setInterval(readState,2000); }
+      });
+      render();
+      readState();
+      pollTimer = setInterval(readState,2000);
+    })();
+  </script>
+</body>
+</html>

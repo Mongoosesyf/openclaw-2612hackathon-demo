@@ -1,0 +1,2 @@
+# Standalone exhibit contracts cover privacy, deduplication, HTTP and commit gates, executable package identity, and the browser delivery flow. 672 test lines allocate 272 above the 400-line budget.
+272

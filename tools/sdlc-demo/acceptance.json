@@ -1,0 +1,12 @@
+[
+  {
+    "id": "PRODUCT-OUTPUT",
+    "title": "普通工具结果可读取，并保留原来的记录 ID",
+    "rows": [{ "id": "synthetic-product", "result": { "message": "completed", "count": 2 } }],
+    "asserts": [
+      { "path": ["items", 0, "id"], "equals": "synthetic-product" },
+      { "path": ["items", 0, "result", "count"], "equals": 2 },
+      { "path": ["summary", "total"], "equals": 1 }
+    ]
+  }
+]
