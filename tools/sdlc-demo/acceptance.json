@@ -3,16 +3,117 @@
     "id": "PRODUCT-OUTPUT",
     "title": "普通工具结果可读取，并保留原来的记录 ID",
     "rows": [
-      { "id": "synthetic-product", "result": { "message": "completed", "count": 2 } },
-      { "id": "synthetic-fb-01", "result": { "contacts": ["+1 (202) 555-0103", "+86 13800000000"], "requestId": "req+12025550102" } }
+      {
+        "id": "synthetic-product",
+        "result": {
+          "message": "completed",
+          "count": 2
+        }
+      },
+      {
+        "id": "synthetic-fb-01",
+        "result": {
+          "contacts": [
+            "+1 (202) 555-0103",
+            "+86 13800000000"
+          ],
+          "requestId": "req+12025550102"
+        }
+      }
     ],
     "asserts": [
-      { "path": ["items", 0, "id"], "equals": "synthetic-product" },
-      { "path": ["items", 0, "result", "count"], "equals": 2 },
-      { "path": ["items", 1, "result", "contacts"], "equals": ["[REDACTED_PHONE]", "[REDACTED_PHONE]"] },
-      { "path": ["items", 1, "result", "requestId"], "equals": "req+12025550102" },
-      { "path": ["summary", "total"], "equals": 2 },
-      { "path": ["summary", "redactions"], "equals": 2 }
+      {
+        "path": [
+          "items",
+          0,
+          "id"
+        ],
+        "equals": "synthetic-product"
+      },
+      {
+        "path": [
+          "items",
+          0,
+          "result",
+          "count"
+        ],
+        "equals": 2
+      },
+      {
+        "path": [
+          "items",
+          1,
+          "result",
+          "contacts"
+        ],
+        "equals": [
+          "[REDACTED_PHONE]",
+          "[REDACTED_PHONE]"
+        ]
+      },
+      {
+        "path": [
+          "items",
+          1,
+          "result",
+          "requestId"
+        ],
+        "equals": "req+12025550102"
+      },
+      {
+        "path": [
+          "summary",
+          "total"
+        ],
+        "equals": 2
+      },
+      {
+        "path": [
+          "summary",
+          "redactions"
+        ],
+        "equals": 2
+      }
+    ]
+  },
+  {
+    "id": "US-DOT-PHONE",
+    "title": "+1 点分隔电话脱敏，保留 request ID",
+    "rows": [
+      {
+        "id": "synthetic-dot-phone",
+        "result": {
+          "phone": "+1 202.555.0100",
+          "requestId": "req+1202.555.0100"
+        }
+      }
+    ],
+    "asserts": [
+      {
+        "path": [
+          "items",
+          0,
+          "result",
+          "phone"
+        ],
+        "equals": "[REDACTED_PHONE]"
+      },
+      {
+        "path": [
+          "items",
+          0,
+          "result",
+          "requestId"
+        ],
+        "equals": "req+1202.555.0100"
+      },
+      {
+        "path": [
+          "summary",
+          "redactions"
+        ],
+        "equals": 1
+      }
     ]
   }
 ]

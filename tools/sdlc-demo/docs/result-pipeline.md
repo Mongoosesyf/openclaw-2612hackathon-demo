@@ -47,3 +47,7 @@ This is bounded pattern matching, not complete detection of every secret, phone 
 ## 展台回归 FB-01
 
 用户输入的 +1 紧凑、空格、连字符及括号区号电话均会替换为 [REDACTED_PHONE]，多个联系人逐一脱敏并计数，原有边界及 +86、国内手机号规则保持不变。
+
+## +1 点分隔电话脱敏，保留 request ID
+
+仅匹配 +1 点分隔电话，+1 后允许一个空格或连字符；沿用现有边界，不匹配 req+1202.555.0100。使用 g 标志进行全局匹配。
