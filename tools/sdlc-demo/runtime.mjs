@@ -46,7 +46,7 @@ export function trackedInputs() {
     ...walk(join(repoRoot, '.qoder', 'skills', 'sdlc-demo')),
     ...['.qoder/settings.json', '.qoder/agents/sdlc-reviewer.md', '.github/workflows/agent-sdlc.yml', 'config/test-lines-allocations/sdlc-exhibit.txt', '.gitignore'].map((name) => join(repoRoot, name)),
   ] : [];
-  return [...['src', 'test', 'docs', 'public', 'fixtures'].flatMap((name) => walk(join(kitRoot, name))), ...['.gitignore', 'specs.json', 'acceptance.json', 'AGENTS.md', 'package.json', 'cli.mjs', 'runtime.mjs', 'delivery.mjs', 'assistant.mjs', 'operator.mjs', 'server.mjs', 'hook.mjs', 'spec-runner.mjs', 'process-runner.mjs'].map((name) => join(kitRoot, name)), ...integration].filter(existsSync).sort();
+  return [...['src', 'test', 'docs', 'public', 'fixtures'].flatMap((name) => walk(join(kitRoot, name))), ...['.gitignore', 'specs.json', 'acceptance.json', 'AGENTS.md', 'package.json', 'cli.mjs', 'runtime.mjs', 'delivery.mjs', 'assistant.mjs', 'operator.mjs', 'server.mjs', 'hook.mjs', 'spec-runner.mjs', 'process-runner.mjs', 'file-runner.mjs', 'file-mcp.mjs'].map((name) => join(kitRoot, name)), ...integration].filter(existsSync).sort();
 }
 export function contentHash() {
   const hash = createHash('sha256');

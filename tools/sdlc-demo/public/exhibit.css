@@ -85,6 +85,8 @@ h1 { margin: 0; font-size: clamp(32px, 5.5vw, 74px); letter-spacing: -.055em; li
 .workspace { color: var(--muted); font-size: 12px; line-height: 1.6; padding: 0 2px 12px; overflow-wrap: anywhere; }
 .workspace strong { color: var(--ink); }
 .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.role-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+#development > .panel:first-child { margin-block-end: 16px; }
 .section-gap { margin-block-start: 16px; }
 .panel details { margin-block: 12px; }
 .panel summary { cursor: pointer; color: var(--purple); }

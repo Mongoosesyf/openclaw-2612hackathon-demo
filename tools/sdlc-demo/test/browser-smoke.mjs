@@ -73,7 +73,11 @@ try {
   await page.locator('#package-link').waitFor();
   await page.goto(origin + '/#hall=testing');
   await page.locator('[data-action="test-package"]').click();
-  await page.waitForFunction(() => document.getElementById('test-result').textContent.includes('17/17'));
+  await page.waitForFunction(() => {
+    const report = document.getElementById('test-result').textContent.match(/产物验收.*?(\d+)\/(\d+) 通过/);
+    return report && Number(report[1]) > 0 && report[1] === report[2];
+  });
+  assert.ok((await page.locator('#test-rows').innerText()).includes('FILE-EDIT-UNIQUE'));
   await page.screenshot({ path: join(stateDir, 'exhibit-testing.png'), fullPage: true });
   await page.locator('#flow a[href="#release"]').click();
   await page.locator('[data-action="release-local"]').click();

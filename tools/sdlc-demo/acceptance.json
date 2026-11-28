@@ -8,5 +8,78 @@
       { "path": ["items", 0, "result", "count"], "equals": 2 },
       { "path": ["summary", "total"], "equals": 1 }
     ]
+  },
+  {
+    "id": "FILE-READ",
+    "title": "读取样例文件并返回原文",
+    "fixture": "# Release notes\n",
+    "operation": {
+      "tool": "read",
+      "path": "release-notes.md"
+    },
+    "asserts": [
+      {
+        "path": [
+          "status"
+        ],
+        "equals": "read"
+      },
+      {
+        "path": [
+          "content"
+        ],
+        "equals": "# Release notes\n"
+      }
+    ]
+  },
+  {
+    "id": "FILE-EDIT-UNIQUE",
+    "title": "唯一匹配时只更新指定文字",
+    "fixture": "Agent: pending\r\nRedaction: verified\r\n",
+    "operation": {
+      "tool": "edit",
+      "path": "release-notes.md",
+      "oldText": "Agent: pending",
+      "newText": "Agent: verified"
+    },
+    "asserts": [
+      {
+        "path": [
+          "status"
+        ],
+        "equals": "edited"
+      },
+      {
+        "path": [
+          "content"
+        ],
+        "equals": "Agent: verified\r\nRedaction: verified\r\n"
+      }
+    ]
+  },
+  {
+    "id": "FILE-EDIT-AMBIGUOUS",
+    "title": "多个匹配时拒绝编辑并保留原文",
+    "fixture": "Agent: pending\nAgent: pending\n",
+    "operation": {
+      "tool": "edit",
+      "path": "release-notes.md",
+      "oldText": "Agent: pending",
+      "newText": "Agent: verified"
+    },
+    "asserts": [
+      {
+        "path": [
+          "status"
+        ],
+        "equals": "ambiguous"
+      },
+      {
+        "path": [
+          "content"
+        ],
+        "equals": "Agent: pending\nAgent: pending\n"
+      }
+    ]
   }
 ]

@@ -42,13 +42,26 @@
     <p class="status" id="status" role="status" hidden></p>
 
     <section id="home" class="view">
-      <div class="cards home-cards">
-        <article class="panel"><h2>这次交付什么</h2><p>一个可运行的 Agent CLI，接收 OpenClaw 风格的工具结果，保留结构、脱敏、打标并合并重复记录。现场使用合成数据。</p><a href="#development">看输入和实际输出 →</a></article>
-        <article class="panel"><h2>人在哪些地方做决定</h2><p>先写验收规约，核对 AI 产出的 diff，再决定提交、推送与审查 PR。通过产物断言后，审核变更说明并发布到本机。</p><a href="#testing">查看产物断言 →</a></article>
+      <div class="cards role-grid">
+        <article class="panel"><h2>开发仓库</h2><p>在真实 OpenClaw fork 的观众分支开发。Git diff、提交、PR 和 CI 都能追溯。</p><a href="https://github.com/Mongoosesyf/openclaw-2612hackathon-demo" target="_blank" rel="noreferrer">查看源码仓库 ↗</a></article>
+        <article class="panel"><h2>被测产品</h2><p>从当前提交打出可运行的 Agent 工具包，验收文件读写编辑与结果脱敏两项能力。</p><a href="#testing">查看产物断言 →</a></article>
+        <article class="panel"><h2>SDLC 助手</h2><p>Qoder CLI 调用工具、修改代码、审阅差异、写发布说明和处理反馈。观众决定是否提交和发布。</p><a href="#development">体验工具调用 →</a></article>
       </div>
     </section>
 
     <section id="development" class="view" hidden>
+      <article class="panel section-gap">
+        <h2>Agent 文件工具</h2>
+        <p>在隔离的 <code>release-notes.md</code> 样例中执行任务，可查看真实的 <code>read</code>、<code>edit</code> 调用和改动前后的内容。</p>
+        <label for="file-prompt">给 Agent 的指令</label>
+        <textarea id="file-prompt" rows="2" maxlength="400">把 release-notes.md 中的 Agent file editing: pending 改成 Agent file editing: verified。</textarea>
+        <div class="buttons"><button type="button" class="primary" data-action="file-agent">运行文件编辑 Agent</button></div>
+        <p class="result" id="file-trace" hidden></p>
+        <div class="cards" id="file-comparison" hidden>
+          <div><h3>编辑前</h3><pre id="file-before"></pre></div>
+          <div><h3>编辑后</h3><pre id="file-after"></pre></div>
+        </div>
+      </article>
       <div class="cards">
         <article class="panel">
           <h2>运行 Agent</h2><p>编辑合成工具结果，调用当前工作树里的 CLI。</p>
@@ -62,6 +75,8 @@
           <p>让 Qoder CLI 补上一个行为，检查差异，再由你确认提交和推送。</p>
           <div class="buttons"><button type="button" class="primary" data-action="develop-example">让 Qoder 增加点分隔电话支持</button><button type="button" data-action="preview">查看差异</button></div>
           <pre id="diff" hidden></pre>
+          <div class="buttons"><button type="button" data-action="develop-file">让 Qoder 开发「无变化不写入」</button></div>
+          <p class="result" id="file-development-trace" hidden></p>
           <label id="commit-label" hidden>提交说明 <input id="commit-message" maxlength="100" value="feat(sdlc): improve Agent phone acceptance"></label>
           <div class="buttons"><button type="button" data-action="commit-pr">确认提交并创建或更新 PR</button><a id="pr-link" href="https://github.com/Mongoosesyf/openclaw-2612hackathon-demo/pulls" target="_blank" rel="noreferrer">查看 GitHub PR ↗</a></div>
         </article>
@@ -86,6 +101,7 @@
         <details id="assertion-editor" hidden>
           <summary>编辑包内断言</summary>
           <label for="assertion-json">acceptance.json</label>
+          <p>文件用例使用 <code>fixture</code>、<code>operation</code> 和 <code>asserts</code>，结果处理用例使用 <code>rows</code> 和 <code>asserts</code>。</p>
           <textarea id="assertion-json" rows="12" spellcheck="false"></textarea>
           <div class="buttons"><button type="button" data-action="save-assertions">保存断言并打包</button></div>
         </details>
@@ -128,6 +144,10 @@
           </details>
         </article>
         <article class="panel" id="feedback-repair">
+          <h2>文件工具回归</h2>
+          <p>Windows 发布记录原本使用 CRLF。编辑时插入新行，断言检查整份输出是否仍使用 CRLF。</p>
+          <div class="buttons"><button type="button" data-action="reproduce-file-feedback">复现 Windows 换行反馈</button></div>
+          <pre id="file-repro" hidden></pre>
           <h2>复现，再回到开发</h2><p>选择一条可复现的 GitHub Issue，Qoder 生成修复与回归断言，随后回到开发页检查差异并更新 PR。</p>
           <p id="issue-selection" class="result">请先选择一条可修复的 Issue。</p>
           <div class="buttons"><button type="button" data-action="repair-issue">复现并修复所选 Issue</button></div>

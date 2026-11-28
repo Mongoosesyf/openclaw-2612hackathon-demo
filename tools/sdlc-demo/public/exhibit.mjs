@@ -14,8 +14,8 @@ const node = (tag, text, className) => {
 };
 const short = (value) => value?.slice(0, 12) ?? '无';
 const decision = { passed: '通过', failed: '失败', pending: '等待' };
-const feedbackActions = new Set(['feedback', 'ai-notes', 'repair', 'develop-example', 'tag-issues', 'repair-issue', 'commit-pr']);
-const operatorActions = new Set(['preview', 'develop-example', 'save-assertions', 'commit-pr', 'save-notes', 'github-release', 'seed-issues', 'pull-issues', 'tag-issues', 'repair-issue']);
+const feedbackActions = new Set(['feedback', 'ai-notes', 'repair', 'develop-example', 'develop-file', 'file-agent', 'tag-issues', 'repair-issue', 'commit-pr']);
+const operatorActions = new Set(['preview', 'develop-example', 'develop-file', 'save-assertions', 'commit-pr', 'save-notes', 'github-release', 'seed-issues', 'pull-issues', 'tag-issues', 'repair-issue']);
 const confirmations = {
   'commit-pr': '提交当前差异，推送此观众分支，并创建或更新公开 GitHub PR？',
   'github-release': '将 CI 产物与已保存的 Changelog 发布为公开 GitHub 预发布？',
@@ -83,6 +83,8 @@ function result(id, text, failed = false) {
   $(id).textContent = text;
   $(id).dataset.tone = failed ? 'error' : '';
 }
+
+const callSummary = (calls) => calls.map(({ tool, path, status }) => `${tool}(${path}) · ${status}`).join(' → ');
 
 function renderTests(report) {
   const cases = new Map((report?.cases ?? []).map((item) => [item.id, item]));
@@ -247,6 +249,7 @@ for (const button of buttons) {
         announce('Agent 已返回实际处理结果。');
       } else {
         const data = { action, confirm: Boolean(confirmations[action]) };
+        if (action === 'file-agent') data.prompt = $('file-prompt').value;
         if (action === 'commit-pr') Object.assign(data, { head: patchStamp.head, hash: patchStamp.hash, message: $('commit-message').value });
         if (action === 'repair-issue') data.number = selectedIssue;
         if (action === 'save-notes') data.text = $('notes').value;
@@ -254,14 +257,32 @@ for (const button of buttons) {
           try { data.cases = JSON.parse($('assertion-json').value); } catch { throw new Error('断言必须是有效的 JSON 数组。'); }
         }
         const response = await request('/api/action', data);
-        if (action === 'save-assertions' || action === 'develop-example' || action === 'repair-issue') assertionEdited = false;
+        if (['save-assertions', 'develop-example', 'develop-file', 'repair-issue'].includes(action)) assertionEdited = false;
         if (action === 'save-notes' || action === 'ai-notes') notesEdited = false;
         await refresh();
         if (action === 'ai-notes') {
           $('notes').value = response.result.text;
           notesEdited = true;
         }
-        if (['preview', 'develop-example', 'repair-issue'].includes(action)) showPatch(response.result);
+        if (['preview', 'develop-example', 'develop-file', 'repair-issue'].includes(action)) showPatch(response.result);
+        if (action === 'file-agent') {
+          $('file-trace').textContent = callSummary(response.result.calls);
+          $('file-trace').hidden = false;
+          $('file-before').textContent = response.result.before;
+          $('file-after').textContent = response.result.after;
+          $('file-comparison').hidden = false;
+        }
+        if (['develop-file', 'repair-issue'].includes(action) && response.result.evidence) {
+          const { calls, evidence } = response.result;
+          $('commit-message').value = evidence.id === 'FILE-EDIT-CRLF' ? 'fix(sdlc): preserve Windows CRLF in file edits' : 'feat(sdlc): skip unchanged file edits';
+          $('file-development-trace').textContent = `${callSummary(calls)} · ${evidence.id} 失败 → 通过`;
+          $('file-development-trace').hidden = false;
+        }
+        if (action === 'reproduce-file-feedback') {
+          const { actual, expected, passed } = response.result;
+          $('file-repro').textContent = `${passed ? '回归通过' : '已复现，断言失败'}\n实际 ${JSON.stringify(actual)}\n预期 ${JSON.stringify(expected)}`;
+          $('file-repro').hidden = false;
+        }
         if (action === 'commit-pr') {
           patchStamp = undefined;
           $('diff').hidden = true;
@@ -270,7 +291,7 @@ for (const button of buttons) {
         if (action === 'repair-issue') location.hash = 'development';
         if (action === 'release-local') $('release-output').hidden = true;
         if (action === 'run-release') {
-          $('release-output').textContent = JSON.stringify({ sha256: response.result.digest, ...response.result.output.summary }, null, 2);
+          $('release-output').textContent = JSON.stringify({ sha256: response.result.digest, 脱敏: response.result.output.summary, 文件编辑: response.result.fileOutput }, null, 2);
           $('release-output').hidden = false;
         }
         const failures = action === 'test-package' ? response.result.failed : 0;
