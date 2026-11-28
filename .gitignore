@@ -1,0 +1,7 @@
+.sdlc-demo/
+node_modules/
+.env
+.env.*
+*.pem
+*.pfx
+*.key

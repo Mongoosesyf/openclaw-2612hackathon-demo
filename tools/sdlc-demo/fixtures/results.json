@@ -1,0 +1,76 @@
+[
+  {
+    "id": "synthetic-stability",
+    "result": {
+      "source": "synthetic",
+      "message": "Synthetic fixture: timeout after three retries",
+      "attempts": 3
+    }
+  },
+  {
+    "id": "synthetic-nested-privacy",
+    "result": {
+      "source": "synthetic",
+      "message": "Synthetic fixture: slow response",
+      "details": {
+        "contacts": [
+          { "email": "nested@example.invalid", "phone": "13800000000" },
+          null
+        ],
+        "credentials": {
+          "API_KEY": "fake-synthetic-api-key",
+          "password": "fake-synthetic-password"
+        }
+      }
+    }
+  },
+  {
+    "id": "synthetic-international",
+    "result": {
+      "source": "synthetic",
+      "message": "Synthetic fixture: contact +1 202-555-0100 or +86 13800000000",
+      "alternate": "+1-202-555-0101"
+    }
+  },
+  {
+    "id": "synthetic-bearer",
+    "result": {
+      "source": "synthetic",
+      "message": "Synthetic fixture: Bearer fake-synthetic-token_limit.123",
+      "headers": {
+        "Authorization": "Bearer fake-synthetic-header",
+        "Cookie": "fake-synthetic-session-cookie"
+      }
+    }
+  },
+  {
+    "id": "synthetic-cost",
+    "result": {
+      "source": "synthetic",
+      "message": "Synthetic fixture: quota exhausted; token limit reached"
+    }
+  },
+  {
+    "id": "synthetic-feature",
+    "result": {
+      "source": "synthetic",
+      "message": "Synthetic fixture: feature request for export"
+    }
+  },
+  {
+    "id": "synthetic-canonical-duplicate",
+    "result": {
+      "attempts": 3,
+      "message": "Synthetic fixture: timeout after three retries",
+      "source": "synthetic"
+    }
+  },
+  {
+    "id": "synthetic-general",
+    "result": {
+      "source": "synthetic",
+      "message": "Synthetic fixture: completed normally",
+      "ok": true
+    }
+  }
+]

@@ -1,0 +1,38 @@
+name: Public SDLC Exhibit
+
+on:
+  pull_request:
+    branches: [sdlc/exhibit-public]
+
+permissions:
+  contents: read
+
+jobs:
+  acceptance:
+    name: SDLC / Spec, Review & Package
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify source and documentation
+        env:
+          SDLC_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          git fetch --no-tags --depth=1 origin "$SDLC_BASE_SHA"
+          node tools/sdlc-demo/cli.mjs check
+      - name: Build and test the archive
+        run: |
+          node tools/sdlc-demo/cli.mjs build
+          node tools/sdlc-demo/cli.mjs test-package
+          node tools/sdlc-demo/cli.mjs docs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sdlc-evidence-${{ github.event.pull_request.head.sha }}
+          path: .sdlc-demo/
+          include-hidden-files: true
