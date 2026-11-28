@@ -47,3 +47,15 @@ For the reproducer, find `specCases.find(c => c.id === 'INTERNATIONAL-PHONE')` a
 ## Security limits
 
 This is bounded pattern matching, not complete detection of every secret, phone country, email grammar, encoded/obfuscated value, or hostile free text. IDs and object keys are metadata and are preserved verbatim: callers must keep them non-sensitive. Credential containers are intentionally replaced wholesale. There is no total nested-node/byte budget beyond the stated limits; apply transport and resource limits before any production adoption. Fingerprints are unsalted equality identifiers, not authorization tokens. Do not treat the historical fixture as safe processing code or wire this adapter into production execution without a separate integration/security review.
+
+## 展台回归 FB-01
+
+用户输入的 +1 紧凑、空格、连字符及括号区号电话均会替换为 [REDACTED_PHONE]，多个联系人逐一脱敏并计数，原有边界及 +86、国内手机号规则保持不变。
+
+## +1 点分隔电话脱敏，保留 request ID
+
+仅匹配 +1 点分隔电话，+1 后允许一个空格或连字符；沿用现有边界，不匹配 req+1202.555.0100。使用 g 标志进行全局匹配。
+
+## +86 点分隔电话脱敏，保留 request ID
+
+配合 g 标志全局匹配，仅支持 +86 点分隔手机号；国家码后可有一个空格或连字符，沿用现有边界，不匹配 req+86138.0000.0000。
