@@ -115,5 +115,38 @@
         "equals": 1
       }
     ]
+  },
+  {
+    "id": "CN-DOT-PHONE",
+    "title": "+86 点分隔电话脱敏，保留 request ID",
+    "rows": [
+      {
+        "id": "synthetic-dot-phone",
+        "result": {
+          "phone": "+86 138.0000.0000",
+          "requestId": "req+86138.0000.0000"
+        }
+      }
+    ],
+    "asserts": [
+      {
+        "path": [
+          "items",
+          0,
+          "result",
+          "phone"
+        ],
+        "equals": "[REDACTED_PHONE]"
+      },
+      {
+        "path": [
+          "items",
+          0,
+          "result",
+          "requestId"
+        ],
+        "equals": "req+86138.0000.0000"
+      }
+    ]
   }
 ]

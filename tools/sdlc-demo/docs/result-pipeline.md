@@ -51,3 +51,7 @@ This is bounded pattern matching, not complete detection of every secret, phone 
 ## +1 点分隔电话脱敏，保留 request ID
 
 仅匹配 +1 点分隔电话，+1 后允许一个空格或连字符；沿用现有边界，不匹配 req+1202.555.0100。使用 g 标志进行全局匹配。
+
+## +86 点分隔电话脱敏，保留 request ID
+
+配合 g 标志全局匹配，仅支持 +86 点分隔手机号；国家码后可有一个空格或连字符，沿用现有边界，不匹配 req+86138.0000.0000。
