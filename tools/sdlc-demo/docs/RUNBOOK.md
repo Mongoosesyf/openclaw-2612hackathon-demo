@@ -141,7 +141,8 @@ Qoder 项目 hooks 可能需要操作者首次信任确认。检查 `/hooks` 或
 
 会场 Windows 只需要 Node.js 22+、Git（含 `tar`）、登录后的 `gh` 和 Qoder CLI。提前在会场电脑准备 `sdlc/exhibit-base` 的浅克隆和稀疏检出，包含 `tools/sdlc-demo`、`.qoder` 与 `.github`，再创建一个干净的 `demo/audience-*` 工作树。展台和产物使用 Node 内置模块。
 
-1. 在「研发与打包」运行文件编辑 Agent。Qoder CLI 通过本地 MCP 对合成 `release-notes.md` 调用 `read` 和 `edit`，页面展示真实调用和前后内容。
-2. 点击「让 Qoder 开发无变化不写入」。审阅 `src/file-tools.mjs`、产品说明和断言的差异后确认提交，再打包。`test-package` 从归档运行原有脱敏用例和文件断言。
-3. 验收通过后让 Qoder 生成 Changelog，人工编辑确认。发布后的包可分别运行结果脱敏和文件编辑 CLI。
-4. 在「反馈」复现 Windows CRLF。准备、拉取并打标 GitHub Issues，选中文件工具 CRLF 问题后点击修复。Qoder 修改实现并新增回归断言，展台返回研发页面等待下一次确认。
+1. 在「研发与构建」选择预设任务或改写指令。默认任务使用 Qoder CLI 的本地 MCP 修改仓库中的 `docs/tool-quickstart.md`。文件工具预设修改 `src/file-tools.mjs` 并补上产品文档和断言。终端面板展示实际调用，随后可核对 Git diff。
+2. 核对差异，编辑提交说明，分别确认本地提交和 GitHub 推送。构建、创建 PR、查询 Actions 都有各自的操作入口。已存在的 PR 会随该分支的推送更新。
+3. 在「AI辅助自动化测试」中编辑展示的文件断言，再测试开发产物。完整的文件和结果脱敏回归仍从解包后的同一产物执行。
+4. 在「AI辅助发布」让 Qoder 根据当前分支与基线的实际差异起草 Changelog，人工审阅。GitHub 预发布使用同一提交经 Actions 验证的归档。
+5. 在「反馈与自动化修复」选取真实的 Windows CRLF Issue，编辑反馈指令并交回研发页运行。确认修复和新增断言后开启下一轮提交。

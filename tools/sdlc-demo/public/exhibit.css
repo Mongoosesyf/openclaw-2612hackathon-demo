@@ -15,7 +15,7 @@
 [hidden] { display: none !important; }
 body { margin: 0; }
 a { color: var(--purple); text-underline-offset: .25em; }
-button, textarea { font: inherit; }
+button, textarea, select, input { font: inherit; }
 button { cursor: pointer; }
 button:disabled { cursor: default; opacity: .55; }
 :focus-visible { outline: 3px solid #6b4bd4; outline-offset: 4px; }
@@ -59,13 +59,24 @@ h1 { margin: 0; font-size: clamp(32px, 5.5vw, 74px); letter-spacing: -.055em; li
 .hero-home h1 { font-size: clamp(12px, 3.6vw, 56px); line-height: 1.16; white-space: nowrap; }
 .hero-home h1 span { color: #5032a9; font-weight: 850; }
 .hero-home .summary { max-width: none; color: #565674; font-size: clamp(13px, 1.2vw, 16px); }
-.hero-home .button { grid-column: 1; grid-row: 4; justify-self: start; margin-block-start: 11px; background: #5032a9; color: #fff; }
+.home-flow { grid-column: 1; grid-row: 4; align-self: center; min-width: 0; z-index: 1; }
+.flow-caption { display: grid; gap: 4px; margin: 0 0 12px; font-weight: 800; color: #433183; }
+.flow-caption span { color: var(--muted); font-size: 12px; font-weight: 500; }
+.home-flow .flow { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(70px, auto)); gap: 27px 32px; margin: 0; }
+.home-flow .flow a { background: #ffffffdd; min-width: 0; box-shadow: 0 5px 18px #412d820b; }
+.home-flow .flow a:nth-child(1) { grid-area: 1 / 1; }
+.home-flow .flow a:nth-child(2) { grid-area: 2 / 1; }
+.home-flow .flow a:nth-child(3) { grid-area: 2 / 2; }
+.home-flow .flow a:nth-child(4) { grid-area: 1 / 2; }
+.home-flow .flow a::after { position: absolute; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; color: #573ab1; background: #e9dfff; font: 700 16px/1 var(--mono); pointer-events: none; }
+.home-flow .flow a:nth-child(1)::after { content: "↓"; top: calc(100% + 2px); left: calc(50% - 12px); }
+.home-flow .flow a:nth-child(2)::after { content: "→"; top: calc(50% - 12px); left: calc(100% + 4px); }
+.home-flow .flow a:nth-child(3)::after { content: "↑"; bottom: calc(100% + 2px); left: calc(50% - 12px); }
+.home-flow .flow a:nth-child(4)::after { content: "←"; top: calc(50% - 12px); right: calc(100% + 4px); }
 .home-art { grid-column: 2; grid-row: 4; justify-self: end; width: min(100%, 580px); min-width: 0; margin-top: -15px; }
 .home-art img { display: block; width: 100%; height: auto; mix-blend-mode: multiply; mask-image: radial-gradient(ellipse 71% 72% at center, #000 63%, transparent 98%); }
 @media (min-width: 1000px) { .home-art { margin-top: -36px; } }
-.hero-home + .flow { gap: 8px; margin-top: 5px; }
-.hero-home + .flow a { border-radius: 0 0 12px 12px; border-top: 2px solid #a28bdd; background: #ffffffa8; }
-.hero-home + .flow a:hover { border-top-color: #573ab1; background: #eee7ff; }
+.home-flow .flow a:hover { border-color: #8e73d9; background: #eee7ff; }
 .hero-art { position: relative; min-height: 300px; min-width: 0; isolation: isolate; display: grid; place-items: center; background: radial-gradient(ellipse at 55% 50%, #47327c 0, #2b214a 45%, #19162f 76%); }
 .hero-art::before { content: ""; position: absolute; inset: 0; background-image: radial-gradient(#9e8bc13a 1px, transparent 1px); background-size: 18px 18px; mask-image: radial-gradient(ellipse, #000 10%, transparent 76%); }
 .ring { position: absolute; aspect-ratio: 1; border: 1px solid #ab91ff66; border-radius: 50%; transform: rotate(-24deg) scaleY(.56); }
@@ -91,6 +102,23 @@ h1 { margin: 0; font-size: clamp(32px, 5.5vw, 74px); letter-spacing: -.055em; li
 .panel details { margin-block: 12px; }
 .panel summary { cursor: pointer; color: var(--purple); }
 #commit-message { display: block; width: 100%; border: 1px solid var(--line); border-radius: 7px; margin-top: 5px; padding: 9px; font: inherit; }
+.prompt-header { display: grid; gap: 5px; margin-bottom: 12px; }
+.prompt-header select, .assertion-card input { width: 100%; border: 1px solid var(--line); border-radius: 8px; padding: 9px; background: #fff; color: var(--ink); }
+.terminal { margin: 13px 0 16px; min-width: 0; background: #18152a; color: #f1edff; border: 1px solid #382c54; border-radius: 12px; overflow: hidden; }
+.terminal header { display: flex; justify-content: space-between; gap: 8px; padding: 10px 13px; background: #241e3b; color: #ddd2fa; font: 700 12px/1.4 var(--mono); }
+.terminal header i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 5px; background: #a98af9; }
+.panel .terminal pre { max-height: 420px; overflow: auto; margin: 0; border: 0; border-radius: 0; background: transparent; color: #f1edff; }
+.terminal details { margin: 0; border-top: 1px solid #382c54; }
+.terminal summary { padding: 8px 13px; color: #cdb6ff !important; }
+.acceptance-cases { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.assertion-card { display: grid; align-content: start; gap: 8px; min-width: 0; margin: 0; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: #f9f7ff; }
+.assertion-card legend { padding-inline: 5px; font-weight: 750; }
+.assertion-card label { display: grid; gap: 4px; }
+.assertion-card textarea { margin: 0; }
+.assertion-status { font-size: 12px; font-weight: 750; }
+.release-checklist { display: grid; gap: 5px; list-style: none; padding-inline-start: 0 !important; }
+.release-checklist li { padding: 6px 9px; border-radius: 7px; background: #f1eef8; }
+.release-checklist li.passed { color: #176a51; background: #e7f5ee; }
 .panel { min-width: 0; background: #fcfbff; border: 1px solid var(--line); border-radius: 18px; padding: clamp(17px, 3vw, 28px); }
 h2 { font-size: clamp(19px, 2.2vw, 25px); margin: 0 0 9px; line-height: 1.25; letter-spacing: -.035em; }
 .panel p, .panel li { color: var(--muted); margin-block: 0 13px; line-height: 1.7; }
@@ -124,13 +152,14 @@ footer { display: flex; justify-content: space-between; margin: 18px 2px 29px; f
   .flow { gap: 7px; }
   .flow a { padding: 9px; }
   .tile { width: 34px; font-size: 11px; }
+  .acceptance-cases, #build-panel { grid-template-columns: 1fr; }
 }
 @media (max-width: 560px) {
   .top-links { gap: 8px 12px; justify-content: flex-end; }
   .hero { grid-template-columns: 1fr; }
   .hero-home { padding: 20px 12px 8px; }
-  .hero-home .button { margin-block-start: 4px; }
-  .home-art { grid-column: 1; grid-row: 5; margin-top: 8px; }
+  .home-flow { grid-column: 1; grid-row: 4; padding-inline: 6px; }
+  .home-art { grid-column: 1; grid-row: 5; margin-top: 16px; }
   .hero-copy { padding: 25px 20px 0; }
   .hero-art { min-height: 182px; }
   .core { max-width: 118px; }

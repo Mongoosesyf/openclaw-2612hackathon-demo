@@ -27,10 +27,13 @@ export function isAudience(repo) {
   return /^demo\/audience-[a-z0-9-]+$/.test(repo.branch) &&
     /^(?:https:\/\/github\.com\/|git@github\.com:)Mongoosesyf\/openclaw-2612hackathon-demo(?:\.git)?\/?$/i.test(repo.remote ?? '');
 }
-export function pushAudience(branch) {
+export function pushAudience(branch, head) {
+  const targets = git(['remote', 'get-url', '--push', '--all', 'origin']);
+  const urls = targets.stdout.trim().split(/\r?\n/);
+  if (targets.code || urls.length !== 1 || !isAudience({ branch, remote: urls[0] })) throw new Error('推送地址必须是唯一的指定展台 GitHub 仓库。');
   const cli = process.env.SDLC_GH_BIN || 'gh';
   const helper = "!" + "'" + cli.replaceAll('\\', '/').replaceAll("'", "'\\''") + "' auth git-credential";
-  return git(['-c', 'credential.helper=', '-c', 'credential.https://github.com.helper=' + helper, 'push', '-u', 'origin', branch]);
+  return git(['-c', 'credential.helper=', '-c', 'credential.https://github.com.helper=' + helper, 'push', urls[0], head + ':refs/heads/' + branch]);
 }
 export function getRepo() {
   return {
@@ -78,7 +81,12 @@ export function getState() {
   const events = existsSync(path) ? readFileSync(path, 'utf8').trim().split('\n').filter(Boolean).map((line) => JSON.parse(line)).slice(-150) : [];
   const currentHash = contentHash();
   const repo = getRepo();
-  const fresh = (report) => report ? { ...report, stale: report.hash !== currentHash || report.head !== repo.head } : null;
+  const repoUrl = 'https://github.com/' + repository;
+  if (isAudience(repo)) {
+    repo.branchUrl = repoUrl + '/tree/' + repo.branch;
+    if (repo.head) repo.commitUrl = repoUrl + '/commit/' + repo.head;
+  }
+  const fresh = (report) => report ? { ...report, stale: report.hash !== currentHash || report.head !== repo.head || Boolean(report.branch && report.branch !== repo.branch) } : null;
   return {
     repo, events, aiEnabled: process.env.SDLC_AI === '1', operatorEnabled: process.env.SDLC_OPERATOR === '1' && isAudience(repo), spec: (() => {
       const spec = JSON.parse(readFileSync(join(kitRoot, 'specs.json'), 'utf8'));
@@ -90,6 +98,7 @@ export function getState() {
       build: fresh(load('build.json')), packageTests: fresh(load('package-tests.json')),
       release: fresh(load('release.json')), aiNotes: fresh(load('ai-notes.json')), feedback: fresh(load('feedback.json')),
       issues: load('issues.json'), draft: fresh(load('operator-notes.json')), githubRelease: fresh(load('github-release.json')),
+      pushed: fresh(load('push.json')), pullRequest: fresh(load('pull-request.json')),
       ci: (() => { const ci = load('ci.json'); return ci ? { ...ci, stale: ci.head !== repo.head || repo.dirty } : null; })(),
     },
   };

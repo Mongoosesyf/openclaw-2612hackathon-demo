@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { command, contentHash, getRepo, kitRoot, load, record, reportStamp, save, stateDir } from './runtime.mjs';
 import { samplePath, sampleText } from './src/file-tools.mjs';
 
-const files = ['src/result-pipeline.mjs', 'src/file-tools.mjs', 'process-runner.mjs', 'file-runner.mjs', 'spec-runner.mjs', 'specs.json', 'acceptance.json', 'test/spec-cases.mjs', 'fixtures/results.json', 'docs/result-pipeline.md'];
+const files = ['src/result-pipeline.mjs', 'src/file-tools.mjs', 'process-runner.mjs', 'file-runner.mjs', 'spec-runner.mjs', 'specs.json', 'acceptance.json', 'test/spec-cases.mjs', 'fixtures/results.json', 'docs/result-pipeline.md', 'docs/tool-quickstart.md'];
 const digestOf = (bytes) => createHash('sha256').update(bytes).digest('hex');
 const current = (report) => report?.hash === contentHash() && report?.head === getRepo().head;
 const archiveName = (digest) => `agent-${digest}.tgz`;

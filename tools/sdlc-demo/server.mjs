@@ -2,7 +2,7 @@ import { createServer } from 'node:http';
 import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { check, publish, runAction, stageDocsGate, sync, verify } from './cli.mjs';
+import { check, openExhibitPr, publish, pushExhibitHead, runAction, stageDocsGate, sync, verify } from './cli.mjs';
 import { command, getState, kitRoot, load, stateDir } from './runtime.mjs';
 import { artifactBytes } from './delivery.mjs';
 import { feedbackSamples, useQoderFiles } from './assistant.mjs';
@@ -81,7 +81,7 @@ export function createDemoServer() {
         busy = true;
         try {
           let result;
-          if (operatorRequest) result = await runOperator(data, { check, publish, stageDocsGate, sync, verify });
+          if (operatorRequest) result = await runOperator(data, { check, openExhibitPr, publish, pushExhibitHead, stageDocsGate, sync, verify });
           else if (data.action === 'file-agent') {
             const prompt = typeof data.prompt === 'string' ? data.prompt.trim() : '';
             if (!prompt || prompt.length > 400) throw new Error('请输入 1 至 400 字的样例编辑指令。');

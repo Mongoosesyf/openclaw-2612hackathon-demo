@@ -57,6 +57,8 @@ test('HTTP state provides real specs and pending remote evidence', async () => {
   assert.equal(state.spec.asserts[2].id, 'INTERNATIONAL-PHONE');
   assert.ok(Array.isArray(state.events));
   assert.ok(Object.hasOwn(state.reports, 'ci'));
+  assert.ok(Object.hasOwn(state.reports, 'pushed'));
+  assert.ok(Object.hasOwn(state.reports, 'pullRequest'));
 });
 test('HTTP rejects cross-site commands without executing them', async () => {
   const response = await post('/api/action', { action: 'verify' }, { Origin: 'https://untrusted.invalid' });
@@ -71,6 +73,9 @@ test('HTTP cannot publish, merge or run arbitrary commands', async () => {
 });
 test('HTTP operator actions require the exact local origin and opt-in', async () => {
   assert.equal((await post('/api/action', { action: 'commit-pr', confirm: true })).status, 403);
+  for (const action of ['develop-task', 'commit-local', 'push-branch', 'open-pr']) {
+    assert.equal((await post('/api/action', { action, confirm: true })).status, 403);
+  }
   const denied = await post('/api/action', { action: 'preview' }, { Origin: base });
   assert.equal(denied.status, 400);
   assert.match((await denied.json()).error, /SDLC_OPERATOR=1/);

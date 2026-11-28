@@ -66,6 +66,7 @@ try {
   assert.equal(await page.locator('#flow a').count(), 4);
   await page.screenshot({ path: join(stateDir, 'exhibit-home.png'), fullPage: true });
   await page.locator('#flow a[href="#development"]').click();
+  await page.locator('#result-tool-demo summary').click();
   await page.locator('[data-action="sample"]').click();
   await page.locator('[data-action="process"]').click();
   await page.waitForFunction(() => document.getElementById('output').textContent.includes('REDACTED_EMAIL'));
@@ -74,10 +75,10 @@ try {
   await page.goto(origin + '/#hall=testing');
   await page.locator('[data-action="test-package"]').click();
   await page.waitForFunction(() => {
-    const report = document.getElementById('test-result').textContent.match(/产物验收.*?(\d+)\/(\d+) 通过/);
+    const report = document.getElementById('test-result').textContent.match(/已通过.*?(\d+)\/(\d+)/);
     return report && Number(report[1]) > 0 && report[1] === report[2];
   });
-  assert.ok((await page.locator('#test-rows').innerText()).includes('FILE-EDIT-UNIQUE'));
+  assert.equal(await page.locator('#file-assertions [data-case]').count(), 3);
   await page.screenshot({ path: join(stateDir, 'exhibit-testing.png'), fullPage: true });
   await page.locator('#flow a[href="#release"]').click();
   await page.locator('[data-action="release-local"]').click();

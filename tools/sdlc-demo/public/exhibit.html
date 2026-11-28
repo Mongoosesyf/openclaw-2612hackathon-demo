@@ -4,13 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
-  <title>Agent SDLC 展台</title>
+  <title>Qoder CLI SDLC 展台</title>
   <link rel="stylesheet" href="/exhibit.css">
   <script type="module" src="/exhibit.mjs"></script>
 </head>
 <body>
   <header class="top">
-    <a class="brand" href="#home"><span class="brand-mark" aria-hidden="true">↻</span> Agent SDLC <span>展台</span></a>
+    <a class="brand" href="#home"><span class="brand-mark" aria-hidden="true">↻</span> Qoder CLI SDLC <span>展台</span></a>
     <nav class="top-links" aria-label="仓库与证据">
       <a href="https://github.com/Mongoosesyf/openclaw-2612hackathon-demo" target="_blank" rel="noreferrer">GitHub ↗</a>
       <a href="/evidence">证据面板 ↗</a>
@@ -23,7 +23,9 @@
         <p class="eyebrow" id="eyebrow">OPENCLAW × QODER</p>
         <h1 id="title"><span>Qoder CLI</span> ：面向 SDLC 的 AI Native 研发范式</h1>
         <p class="summary" id="description">AI驱动测试、修复、代码审查、文档与发布，无缝融入研发流水线</p>
-        <a class="button primary" href="#development" id="start">从 AI 研发开始 <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="home-flow" id="home-flow">
+        <p class="flow-caption">SDLC 循环 <span>反馈回流到下一轮开发</span></p>
       </div>
       <div class="home-art" id="home-art">
         <img src="/sdlc-hero.png" width="1104" height="692" alt="SDLC 插图，展示围绕软件开发流程协作的团队">
@@ -44,14 +46,63 @@
     <section id="home" class="view">
       <div class="cards role-grid">
         <article class="panel"><h2>开发仓库</h2><p>在真实 OpenClaw fork 的观众分支开发。Git diff、提交、PR 和 CI 都能追溯。</p><a href="https://github.com/Mongoosesyf/openclaw-2612hackathon-demo" target="_blank" rel="noreferrer">查看源码仓库 ↗</a></article>
-        <article class="panel"><h2>被测产品</h2><p>从当前提交打出可运行的 Agent 工具包，验收文件读写编辑与结果脱敏两项能力。</p><a href="#testing">查看产物断言 →</a></article>
+        <article class="panel"><h2>被测产品</h2><p>从当前版本打出可运行的 OpenClaw 工具子包，验收文件读写编辑与结果脱敏。</p><a href="#testing">查看产物断言 →</a></article>
         <article class="panel"><h2>SDLC 助手</h2><p>Qoder CLI 调用工具、修改代码、审阅差异、写发布说明和处理反馈。观众决定是否提交和发布。</p><a href="#development">体验工具调用 →</a></article>
       </div>
     </section>
 
     <section id="development" class="view" hidden>
+      <article class="panel development-panel">
+        <h2>开发任务</h2>
+        <p>人来 Vibe Coding 或 Agent 端到端自主开发</p>
+        <div class="prompt-header">
+          <label for="task-preset">任务示例</label>
+          <select id="task-preset">
+            <option value="docs">推荐 · 补充 Agent 文件工具文档</option>
+            <option value="file">实现文件内容无变化时跳过写入</option>
+            <option value="issue" hidden>处理所选 GitHub Issue</option>
+          </select>
+        </div>
+        <label for="dev-prompt">给 Qoder CLI 的任务</label>
+        <textarea id="dev-prompt" rows="4" maxlength="1200"></textarea>
+        <div class="buttons">
+          <button type="button" class="primary" data-action="develop-task">运行 Qoder CLI</button>
+          <button type="button" data-action="preview">查看当前差异</button>
+          <a id="dev-branch" target="_blank" rel="noreferrer" hidden>查看分支 ↗</a>
+        </div>
+        <p id="operator-hint" hidden>请在观众工作树启用交互模式，连接 Qoder CLI 后运行开发任务。</p>
+        <div class="terminal">
+          <header><span><i aria-hidden="true"></i> Qoder CLI</span><span>实际输出</span></header>
+          <pre id="dev-terminal" aria-live="polite">等待执行开发任务。</pre>
+          <details id="dev-diff" hidden><summary>查看 Git diff</summary><pre id="diff"></pre></details>
+        </div>
+        <label for="commit-message">提交说明</label>
+        <input id="commit-message" maxlength="100" value="docs(sdlc): explain Agent file tools">
+        <div class="buttons">
+          <button type="button" data-action="commit-local">确认本机提交</button>
+          <button type="button" data-action="push-branch">确认推送分支</button>
+          <a id="dev-commit" target="_blank" rel="noreferrer" hidden>查看提交 ↗</a>
+        </div>
+      </article>
+      <div class="cards role-grid section-gap" id="build-panel">
+        <article class="panel">
+          <h2>构建产物包</h2><p>打包当前 Agent CLI、实现、验收规约与合成样例。</p>
+          <div class="buttons"><button type="button" class="primary" data-action="build">打包产物</button><a id="package-link" hidden href="/api/artifact?name=agent.tgz">下载 Agent 包 ↓</a><a href="#testing">去验收 →</a></div>
+          <p class="result" id="build-result">尚无本机包。</p>
+        </article>
+        <article class="panel">
+          <h2>创建 Pull Request</h2><p>推送后提交审查请求，关联真实观众分支与提交。</p>
+          <div class="buttons"><button type="button" data-action="open-pr">确认创建 PR</button><a id="pr-link" href="https://github.com/Mongoosesyf/openclaw-2612hackathon-demo/pulls" target="_blank" rel="noreferrer">查看 GitHub PR ↗</a></div>
+          <p class="result" id="pr-result">等待推送观众分支。</p>
+        </article>
+        <article class="panel">
+          <h2>PR 触发 GitHub Actions</h2><p>Actions 对 PR 提交重新打包和验收，包与报告按同一提交关联。</p>
+          <div class="buttons"><button type="button" data-action="sync">同步 PR 检查</button><a href="https://github.com/Mongoosesyf/openclaw-2612hackathon-demo/actions" target="_blank" rel="noreferrer">打开 Actions ↗</a></div>
+          <p class="result" id="ci-result">尚未同步 GitHub。</p><ul id="ci-checks"></ul>
+        </article>
+      </div>
       <article class="panel section-gap">
-        <h2>Agent 文件工具</h2>
+        <details id="file-tool-demo"><summary>体验 Agent 文件工具</summary>
         <p>在隔离的 <code>release-notes.md</code> 样例中执行任务，可查看真实的 <code>read</code>、<code>edit</code> 调用和改动前后的内容。</p>
         <label for="file-prompt">给 Agent 的指令</label>
         <textarea id="file-prompt" rows="2" maxlength="400">把 release-notes.md 中的 Agent file editing: pending 改成 Agent file editing: verified。</textarea>
@@ -61,69 +112,51 @@
           <div><h3>编辑前</h3><pre id="file-before"></pre></div>
           <div><h3>编辑后</h3><pre id="file-after"></pre></div>
         </div>
-      </article>
-      <div class="cards">
-        <article class="panel">
-          <h2>运行 Agent</h2><p>编辑合成工具结果，调用当前工作树里的 CLI。</p>
+        </details>
+        <details id="result-tool-demo"><summary>体验 Agent 结果脱敏</summary>
+          <p>编辑合成工具结果，调用当前工作树里的 CLI。</p>
           <label for="sample">输入 JSON 数组</label>
           <textarea id="sample" rows="5" spellcheck="false" placeholder='[{ "id": "sample", "result": "synthetic text" }]'></textarea>
           <div class="buttons"><button type="button" data-action="sample">载入样例</button><button type="button" class="primary" data-action="process">运行 Agent</button></div>
           <pre id="output" hidden></pre>
-        </article>
-        <article class="panel">
-          <h2>从规约到 Pull Request</h2>
-          <p>让 Qoder CLI 补上一个行为，检查差异，再由你确认提交和推送。</p>
-          <div class="buttons"><button type="button" class="primary" data-action="develop-example">让 Qoder 增加点分隔电话支持</button><button type="button" data-action="preview">查看差异</button></div>
-          <pre id="diff" hidden></pre>
-          <div class="buttons"><button type="button" data-action="develop-file">让 Qoder 开发「无变化不写入」</button></div>
-          <p class="result" id="file-development-trace" hidden></p>
-          <label id="commit-label" hidden>提交说明 <input id="commit-message" maxlength="100" value="feat(sdlc): improve Agent phone acceptance"></label>
-          <div class="buttons"><button type="button" data-action="commit-pr">确认提交并创建或更新 PR</button><a id="pr-link" href="https://github.com/Mongoosesyf/openclaw-2612hackathon-demo/pulls" target="_blank" rel="noreferrer">查看 GitHub PR ↗</a></div>
-        </article>
-      </div>
-      <div class="cards section-gap" id="build-panel">
-        <article class="panel">
-          <h2>构建可运行的 Agent 包</h2><p>本机和 GitHub Actions 使用同一条构建命令。产物包含 CLI、实现、规约与合成样例。</p>
-          <div class="buttons"><button type="button" class="primary" data-action="build">打包产物</button><a id="package-link" hidden href="/api/artifact?name=agent.tgz">下载 Agent 包 ↓</a><a href="#testing">去验收 →</a></div>
-          <p class="result" id="build-result">尚无本机包。</p>
-        </article>
-        <article class="panel">
-          <h2>PR 触发 GitHub Actions</h2><p>展台工作流监听目标分支为 <code>sdlc/exhibit-base</code> 的 PR。运行记录关联 PR HEAD，可在 Actions 里下载同一运行的包和验收报告。</p>
-          <div class="buttons"><button type="button" data-action="sync">同步真实 PR / CI</button><a href="https://github.com/Mongoosesyf/openclaw-2612hackathon-demo/actions" target="_blank" rel="noreferrer">打开 Actions ↗</a></div>
-          <p class="result" id="ci-result">尚未同步 GitHub。</p><ul id="ci-checks"></ul>
-        </article>
-      </div>
+        </details>
+      </article>
     </section>
 
     <section id="testing" class="view" hidden>
       <article class="panel">
-        <h2>用人维护的规约验收产物</h2><p>每个用例包含合成输入 <code>rows</code> 和期望输出路径 <code>asserts</code>。保存后重新打包；下次提交会把规约带进 GitHub Actions。</p>
+        <h2>用断言验证 OpenClaw 工具子包</h2><p>分别验证读取文件、唯一匹配编辑和重复匹配拒绝。保存断言会重新打包，提交后同一规约会进入 GitHub Actions。</p>
+        <div class="acceptance-cases" id="file-assertions"></div>
+        <div class="buttons"><button type="button" data-action="save-file-assertions">保存文件断言并打包</button><button type="button" class="primary" data-action="test-package">测试开发产物</button><a id="test-link" hidden href="/api/artifact?name=package-tests.json">下载断言报告 ↓</a></div>
+        <p class="result" id="test-result">等待构建产物。</p>
         <details id="assertion-editor" hidden>
-          <summary>编辑包内断言</summary>
+          <summary>高级 · 编辑完整规约 JSON</summary>
           <label for="assertion-json">acceptance.json</label>
           <p>文件用例使用 <code>fixture</code>、<code>operation</code> 和 <code>asserts</code>，结果处理用例使用 <code>rows</code> 和 <code>asserts</code>。</p>
           <textarea id="assertion-json" rows="12" spellcheck="false"></textarea>
           <div class="buttons"><button type="button" data-action="save-assertions">保存断言并打包</button></div>
         </details>
-        <div class="buttons"><button type="button" class="primary" data-action="test-package">测试 Agent 包</button><a id="test-link" hidden href="/api/artifact?name=package-tests.json">下载断言报告 ↓</a></div>
-        <p class="result" id="test-result">等待构建产物。</p>
-        <div class="table-wrap"><table><thead><tr><th>用例</th><th>断言</th><th>结果</th></tr></thead><tbody id="test-rows"></tbody></table></div>
+        <details><summary>展开其余包内断言和结果</summary>
+          <div class="table-wrap"><table><thead><tr><th>用例</th><th>断言</th><th>结果</th></tr></thead><tbody id="test-rows"></tbody></table></div>
+        </details>
       </article>
     </section>
 
     <section id="release" class="view" hidden>
       <div class="cards">
         <article class="panel">
-          <h2>审阅 Changelog</h2><p>可让 Qoder 根据规约、提交记录与通过的断言撰写发布说明。离线时使用规约摘要。</p>
-          <div class="buttons"><button type="button" data-action="ai-notes">让 Qoder 写发布说明</button></div>
+          <h2>审阅 Changelog</h2><p>Qoder CLI 根据当前分支的提交和已通过的断言起草发布说明。</p>
+          <div class="buttons"><button type="button" data-action="ai-notes">让 Qoder CLI 起草</button><a id="release-branch" target="_blank" rel="noreferrer" hidden>当前分支 ↗</a></div>
+          <div class="terminal" id="draft-trace" hidden><header>Qoder CLI · 起草记录</header><pre id="draft-terminal"></pre></div>
           <label for="notes">发布说明草稿</label>
           <textarea id="notes" rows="8" placeholder="通过验收后生成，或在此编辑…" spellcheck="false"></textarea>
           <div class="buttons"><button type="button" data-action="save-notes">保存修改</button></div>
         </article>
         <article class="panel">
-          <h2>发布到本机</h2><p>只有当前包的全部断言通过，且归档 SHA-256 与验收证据一致，才可以发布。</p>
-          <div class="buttons"><button type="button" data-action="release-local">确认本机发布</button><button type="button" class="primary" data-action="github-release">发布 GitHub 预发布</button></div>
-          <p>GitHub 预发布使用已通过 Actions 的同一份包，并附上你保存的说明。</p>
+          <h2>正式发布产物</h2><p>使用 GitHub Actions 测试过的同一归档，附上已保存的 Changelog。</p>
+          <ul id="release-checklist" class="release-checklist" aria-label="发布门禁"></ul>
+          <div class="buttons"><button type="button" class="primary" data-action="github-release">确认 GitHub 发布</button><button type="button" data-action="release-local">发布到本机</button></div>
+          <div class="terminal" id="release-trace" hidden><header>GitHub 发布记录</header><pre id="release-terminal"></pre></div>
           <a id="github-release" href="#" target="_blank" rel="noreferrer" hidden>查看 GitHub 预发布 ↗</a>
           <p class="result" id="release-result">尚未发布。</p>
           <div class="buttons" id="release-links" hidden><button type="button" data-action="run-release">运行已发布版本</button><a href="/api/artifact?name=released-agent.tgz">下载已发布的包 ↓</a><a href="/api/artifact?name=release-changelog.md">下载 Changelog ↓</a></div>
@@ -135,7 +168,7 @@
     <section id="feedback" class="view" hidden>
       <div class="cards">
         <article class="panel">
-          <h2>从 GitHub 拉取反馈</h2><p>准备三条公开的合成演示 Issue，再拉取并让 Qoder 在展台上标记优先级。</p>
+          <h2>从 GitHub 拉取反馈</h2><p>拉取当前仓库的演示 Issues，由 Qoder CLI 批量标记优先级与理由。</p>
           <div class="buttons"><button type="button" data-action="seed-issues">准备演示 Issues</button><button type="button" data-action="pull-issues">拉取 Issues</button><button type="button" class="primary" data-action="tag-issues">Qoder 打标</button></div>
           <div id="github-issues" class="feedback-list"></div>
           <details><summary>离线合成反馈</summary>
@@ -150,7 +183,11 @@
           <pre id="file-repro" hidden></pre>
           <h2>复现，再回到开发</h2><p>选择一条可复现的 GitHub Issue，Qoder 生成修复与回归断言，随后回到开发页检查差异并更新 PR。</p>
           <p id="issue-selection" class="result">请先选择一条可修复的 Issue。</p>
-          <div class="buttons"><button type="button" data-action="repair-issue">复现并修复所选 Issue</button></div>
+          <div id="issue-task" hidden>
+            <label for="issue-prompt">给 Qoder CLI 的复现和修复指令</label>
+            <textarea id="issue-prompt" rows="5" maxlength="1200"></textarea>
+            <div class="buttons"><button type="button" class="primary" data-action="transfer-issue">带到开发终端并运行</button></div>
+          </div>
           <details><summary>历史版本演练</summary>
           <div class="buttons"><button type="button" data-action="reproduce">复现 FB-01</button></div>
           <p class="result" id="repro-result">等待选择历史回归。</p>
@@ -161,7 +198,7 @@
       </div>
     </section>
 
-    <footer><a href="#home">← SDLC 总览</a><a id="next" hidden>下一阶段 →</a></footer>
+    <footer><a href="#home" id="previous">← SDLC 总览</a><a id="next" hidden>下一阶段 →</a></footer>
   </main>
 </body>
 </html>

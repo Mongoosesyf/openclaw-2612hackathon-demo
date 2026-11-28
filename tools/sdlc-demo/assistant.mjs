@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join } from 'node:path';
-import { command, contentHash, getRepo, git, kitRoot, load, record, reportStamp, save } from './runtime.mjs';
+import { command, contentHash, exhibitBase, getRepo, git, kitRoot, load, record, reportStamp, save } from './runtime.mjs';
 import { artifactBytes } from './delivery.mjs';
 
 export const feedbackSamples = [
@@ -63,12 +63,23 @@ export function aiNotes() {
     throw new Error('请先验证当前 Agent 包，再基于真实证据撰写发布说明。');
   }
   artifactBytes(build);
-  const commits = git(['log', '-5', '--format=%h %s', '--', 'tools/sdlc-demo']).stdout.trim().slice(0, 1800);
+  const repo = getRepo();
+  const paths = ['tools/sdlc-demo/src', 'tools/sdlc-demo/acceptance.json', 'tools/sdlc-demo/docs'];
+  const base = [exhibitBase, 'origin/' + exhibitBase].find((ref) => git(['rev-parse', '--verify', ref + '^{commit}']).code === 0);
+  if (!base) throw new Error('请先获取展台基线分支，Qoder 才能总结当前版本的变更。');
+  const reviewedDiff = git(['diff', '--no-ext-diff', base, '--', ...paths]);
+  if (reviewedDiff.code) throw new Error('无法读取当前分支与展台基线的差异。');
+  const diff = reviewedDiff.stdout.slice(0, 6200);
+  const commits = git(['log', '-5', '--format=%h %s', base + '..HEAD', '--', ...paths]).stdout.trim().slice(0, 600);
   const docs = readFileSync(join(kitRoot, 'docs', 'result-pipeline.md'), 'utf8').replace(/\s+/g, ' ').slice(0, 950);
-  const evidence = { commits: commits.slice(0, 450), dirty: getRepo().dirty, accepted: `${tests.passed}/${tests.total}`, docs };
+  const evidence = { branch: repo.branch, head: repo.head, diff, commits, dirty: repo.dirty, accepted: `${tests.passed}/${tests.total}`, docs };
   const text = qoder(`为本机 SDLC 展台撰写 2 到 4 条中文用户可读发布说明。只陈述证据支持的变化或行为与验收范围，禁止宣称生产部署或 GitHub Actions 已完成。证据：${JSON.stringify(evidence)}`);
   if (contentHash() !== stamp.hash || getRepo().head !== stamp.head || load('build.json')?.digest !== build.digest) throw new Error('生成期间版本变化，请重试。');
-  const report = { ...stamp, digest: build.digest, kind: 'qoder', text: text.slice(0, 4500) };
+  const report = { ...stamp, branch: repo.branch, digest: build.digest, kind: 'qoder', text: text.slice(0, 4500), transcript: [
+    '$ git diff · ' + repo.branch + ' @ ' + repo.head.slice(0, 12),
+    '产物断言 ' + evidence.accepted + '，SHA-256 ' + build.digest.slice(0, 12),
+    '$ qodercli -p · 已根据分支变更起草 Changelog',
+  ] };
   save('ai-notes.json', report);
   record('docs', 'passed', 'Qoder 撰写发布说明', build.digest.slice(0, 12));
   return report;

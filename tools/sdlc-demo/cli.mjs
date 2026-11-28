@@ -101,25 +101,57 @@ function assertRemoteBranch() {
   return repo;
 }
 
-export async function publish(confirmed) {
+export async function pushExhibitHead(confirmed, expectedHead) {
   if (!confirmed) throw new Error('会写入 GitHub；先取得操作者授权，再执行 publish --confirm。');
   const repo = assertRemoteBranch();
+  if (expectedHead !== undefined && repo.head !== expectedHead) throw new Error('本地提交已变化，请刷新后重新确认。');
   if (repo.dirty) throw new Error('先审查并提交当前工作区变更；publish 不会自动 add/commit。');
   await check();
   const ai = load('ai-review.json');
   if (ai?.head !== repo.head || ai?.hash !== contentHash() || ai.status !== 'passed') throw new Error('发布前必须完成当前版本的独立 AI Review，并用 import-review 导入报告。');
   docs();
   if (gh(['api', 'user', '--jq', '.login']).toLowerCase() !== 'mongoosesyf') throw new Error('请用 Mongoosesyf 登录 GitHub CLI。');
-  const base = exhibitBase;
-  if (git(['ls-remote', '--exit-code', '--heads', 'origin', base]).code !== 0) throw new Error('请先授权提交并推送 sdlc/exhibit-base 基础分支，再创建体验 PR。');
-  const pushed = pushAudience(repo.branch);
+  if (git(['ls-remote', '--exit-code', '--heads', 'origin', exhibitBase]).code !== 0) throw new Error('请先授权提交并推送 sdlc/exhibit-base 基础分支，再创建体验 PR。');
+  if (getRepo().head !== repo.head || getRepo().dirty) throw new Error('推送前工作区已变化，请重新检查。');
+  const stamp = reportStamp();
+  const pushed = pushAudience(repo.branch, repo.head);
   if (pushed.code !== 0) throw new Error(pushed.stderr.trim() || 'push 失败。');
+  const report = {
+    ...stamp,
+    branch: repo.branch,
+    url: 'https://github.com/' + repository + '/tree/' + repo.branch,
+    transcript: ['$ git push · ' + repo.branch, '已推送 ' + repo.head.slice(0, 12)],
+  };
+  save('push.json', report);
+  return report;
+}
+
+export function openExhibitPr(confirmed, expectedHead) {
+  if (!confirmed) throw new Error('请明确确认创建或查看 GitHub PR。');
+  const repo = assertRemoteBranch();
+  if (repo.head !== expectedHead || repo.dirty) throw new Error('请从当前已提交版本创建 PR。');
+  const stamp = reportStamp();
+  const pushed = load('push.json');
+  if (pushed?.branch !== repo.branch || pushed.head !== stamp.head || pushed.hash !== stamp.hash) throw new Error('请先在展台确认并推送当前提交。');
+  if (gh(['api', 'user', '--jq', '.login']).toLowerCase() !== 'mongoosesyf') throw new Error('请用 Mongoosesyf 登录 GitHub CLI。');
+  const remoteHead = git(['ls-remote', '--exit-code', '--heads', 'origin', repo.branch]);
+  if (remoteHead.code !== 0 || remoteHead.stdout.split(/\s+/)[0] !== repo.head) throw new Error('请先推送当前提交。');
+  const base = exhibitBase;
   const existing = JSON.parse(gh(['pr', 'list', '--repo', repository, '--head', repo.branch, '--base', base, '--state', 'open', '--json', 'url']));
   const bodyFile = relative(repoRoot, join(stateDir, 'SUMMARY.md'));
-  const url = existing[0]?.url ?? gh(['pr', 'create', '--repo', repository, '--head', repo.branch, '--base', base, '--title', `feat(sdlc): ${repo.branch.split('/').at(-1)} result privacy`, '--body-file', bodyFile]);
+  if (!existing.length) docs();
+  const title = git(['log', '-1', '--format=%s']).stdout.trim().slice(0, 100);
+  const url = existing[0]?.url ?? gh(['pr', 'create', '--repo', repository, '--head', repo.branch, '--base', base, '--title', title || 'OpenClaw 工具子包演练', '--body-file', bodyFile]);
   record('pr', 'passed', existing.length ? '更新同一个体验 PR' : '创建体验 PR', `head ${repo.head.slice(0, 12)}；等待真实 CI。`, url);
-  save('ci.json', { head: repo.head, time: new Date().toISOString(), status: 'pending', url, checks: [] });
-  return { url };
+  if (load('ci.json')?.head !== repo.head) save('ci.json', { head: repo.head, time: new Date().toISOString(), status: 'pending', url, checks: [] });
+  const report = { ...stamp, branch: repo.branch, url, transcript: [existing.length ? 'gh pr list → 找到现有 PR' : 'gh pr create → 已创建 PR', url] };
+  save('pull-request.json', report);
+  return report;
+}
+
+export async function publish(confirmed) {
+  const pushed = await pushExhibitHead(confirmed);
+  return openExhibitPr(confirmed, pushed.head);
 }
 
 export function sync() {
