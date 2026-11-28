@@ -1,7 +1,7 @@
 import { copyFileSync, existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { command, contentHash, getRepo, gh, git, kitRoot, load, record, repository, repoRoot, reportStamp, requireGit, save, stateDir, trackedInputs } from './runtime.mjs';
+import { command, contentHash, exhibitBase, getRepo, gh, git, isAudience, kitRoot, load, pushAudience, record, repository, repoRoot, reportStamp, requireGit, save, stateDir, trackedInputs } from './runtime.mjs';
 import { build, releaseLocal, runRelease, testPackage } from './delivery.mjs';
 import { aiNotes, feedback, repair } from './assistant.mjs';
 
@@ -56,7 +56,10 @@ export async function check() {
   }
   const tests = await verify();
   const rules = review();
-  const unit = command(process.execPath, ['--test', ...readdirSync(join(kitRoot, 'test')).filter((name) => name.endsWith('.test.mjs')).map((name) => join('test', name))], { timeout: 60000 });
+  const testEnv = { ...process.env };
+  delete testEnv.SDLC_OPERATOR;
+  delete testEnv.QODER_PERSONAL_ACCESS_TOKEN;
+  const unit = command(process.execPath, ['--test', ...readdirSync(join(kitRoot, 'test')).filter((name) => name.endsWith('.test.mjs')).map((name) => join('test', name))], { timeout: 60000, env: testEnv });
   save('unit-tests.txt', unit.stdout + unit.stderr);
   if (tests.failed || rules.status === 'failed' || unit.code !== 0) throw new Error('质量门禁未通过；检查 tests.json、review.json 或 unit-tests.txt，修复后重跑 check。');
   return { tests, review: rules };
@@ -94,8 +97,7 @@ export function importAiReview(input) {
 function assertRemoteBranch() {
   requireGit();
   const repo = getRepo();
-  if (!/^demo\/audience-[a-z0-9-]+$/.test(repo.branch)) throw new Error('远端演示操作仅允许 demo/audience-<编号> 分支。');
-  if (!repo.remote || !/^(?:https:\/\/github\.com\/|git@github\.com:)Mongoosesyf\/openclaw-2612hackathon-demo(?:\.git)?\/?$/i.test(repo.remote)) throw new Error('origin 不是用户指定的演示 fork，拒绝发布。');
+  if (!isAudience(repo)) throw new Error('远端操作仅允许指定演示仓库的 demo/audience-* 分支。');
   return repo;
 }
 
@@ -107,10 +109,10 @@ export async function publish(confirmed) {
   const ai = load('ai-review.json');
   if (ai?.head !== repo.head || ai?.hash !== contentHash() || ai.status !== 'passed') throw new Error('发布前必须完成当前版本的独立 AI Review，并用 import-review 导入报告。');
   docs();
-  gh(['auth', 'status']);
-  const base = 'sdlc/exhibit-base';
-  if (git(['show-ref', '--verify', `refs/remotes/origin/${base}`]).code !== 0) throw new Error('请先授权提交并推送 sdlc/exhibit-base 基础分支，再创建体验 PR。');
-  const pushed = git(['push', '-u', 'origin', repo.branch]);
+  if (gh(['api', 'user', '--jq', '.login']).toLowerCase() !== 'mongoosesyf') throw new Error('请用 Mongoosesyf 登录 GitHub CLI。');
+  const base = exhibitBase;
+  if (git(['ls-remote', '--exit-code', '--heads', 'origin', base]).code !== 0) throw new Error('请先授权提交并推送 sdlc/exhibit-base 基础分支，再创建体验 PR。');
+  const pushed = pushAudience(repo.branch);
   if (pushed.code !== 0) throw new Error(pushed.stderr.trim() || 'push 失败。');
   const existing = JSON.parse(gh(['pr', 'list', '--repo', repository, '--head', repo.branch, '--base', base, '--state', 'open', '--json', 'url']));
   const bodyFile = relative(repoRoot, join(stateDir, 'SUMMARY.md'));

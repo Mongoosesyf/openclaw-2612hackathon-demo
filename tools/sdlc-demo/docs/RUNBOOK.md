@@ -1,8 +1,19 @@
 # 展台操作手册
 
-## 五阶段展台
+## 交互式 SDLC 展台
 
-在当前仓库运行 `node tools/sdlc-demo/server.mjs`，打开 `http://127.0.0.1:4173/`。需要 Node 22+、Git 和 `tar`，模块无 npm 依赖。首页五个阶段可直接点击，详细证据面板位于 `/evidence`。
+交互演练从 `demo/audience-*` 工作树运行。使用 `Mongoosesyf` 的 GitHub CLI 登录并确认远端展台基线存在。PowerShell 中以 `SDLC_AI=1`、`SDLC_OPERATOR=1` 和 `SDLC_PORT=4182` 启动 `node tools/sdlc-demo/server.mjs`。如果 `gh` 不在 PATH，可用 `SDLC_GH_BIN` 指定完整可执行路径。Qoder CLI 请求使用 `QODER_ENV=prod`，令牌由父进程环境提供。
+
+1. **研发与构建**。让 Qoder 添加点分隔号码示例，查看差异，确认 commit 和 PR。点击「打包产物」可立即得到本机包，PR 本身会触发 Actions 测试。
+2. **自动化验收**。编辑、保存包内 JSON 断言，运行「测试 Agent 包」。再次提交即可让远端测试使用更新后的规约。
+3. **发布**。用 Qoder 起草 Changelog，编辑后点击保存。GitHub 预发布要求 PR 对应的 Actions 运行通过，从该运行下载已验的同一份包并校验 SHA-256。
+4. **反馈与修复**。可创建三条合成 GitHub Issues，拉取并在展台上查看 Qoder 优先级。选择可修复问题后回到研发页，审核差异并提交到同一观众 PR。
+
+展台内的 GitHub 各项写操作会确认目标。PR 合并由 GitHub 中的人工审核决定。
+
+### 本机流程与产物
+
+在当前仓库运行 `node tools/sdlc-demo/server.mjs`，打开 `http://127.0.0.1:4173/`。需要 Node 22+、Git 和 `tar`，模块无 npm 依赖。详细证据面板位于 `/evidence`。
 
 | 阶段 | 操作 | 证据 |
 | --- | --- | --- |

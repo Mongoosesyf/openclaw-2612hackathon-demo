@@ -77,7 +77,7 @@ h1 { margin: 0; font-size: clamp(32px, 5.5vw, 74px); letter-spacing: -.055em; li
 .tile-one { left: 17%; top: 39%; }.tile-two { left: 34%; top: 21%; }.tile-three { right: 27%; top: 19%; }.tile-four { right: 12%; top: 48%; }.tile-five { right: 32%; bottom: 18%; }
 .tile.active { color: #25163f; background: #c9b2ff; }
 .orbit-top { right: 15%; top: 24%; }.orbit-bottom { left: 22%; bottom: 24%; }
-.flow { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin: 19px 0 15px; }
+.flow { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 19px 0 15px; }
 .flow a { display: grid; gap: 5px; position: relative; text-decoration: none; color: var(--ink); background: #fcfbff; border: 1px solid var(--line); border-radius: 14px; padding: 13px 15px; overflow-wrap: anywhere; }
 .flow a:hover, .flow a[aria-current="page"] { border-color: #8e73d9; background: #eee7ff; }
 .step { font: 700 12px/1.4 var(--mono); color: #6045ae; }
@@ -85,6 +85,10 @@ h1 { margin: 0; font-size: clamp(32px, 5.5vw, 74px); letter-spacing: -.055em; li
 .workspace { color: var(--muted); font-size: 12px; line-height: 1.6; padding: 0 2px 12px; overflow-wrap: anywhere; }
 .workspace strong { color: var(--ink); }
 .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.section-gap { margin-block-start: 16px; }
+.panel details { margin-block: 12px; }
+.panel summary { cursor: pointer; color: var(--purple); }
+#commit-message { display: block; width: 100%; border: 1px solid var(--line); border-radius: 7px; margin-top: 5px; padding: 9px; font: inherit; }
 .panel { min-width: 0; background: #fcfbff; border: 1px solid var(--line); border-radius: 18px; padding: clamp(17px, 3vw, 28px); }
 h2 { font-size: clamp(19px, 2.2vw, 25px); margin: 0 0 9px; line-height: 1.25; letter-spacing: -.035em; }
 .panel p, .panel li { color: var(--muted); margin-block: 0 13px; line-height: 1.7; }

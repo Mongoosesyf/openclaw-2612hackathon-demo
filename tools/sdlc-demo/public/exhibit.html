@@ -37,7 +37,7 @@
       </div>
     </section>
 
-    <nav class="flow" id="flow" aria-label="SDLC 五个阶段"></nav>
+    <nav class="flow" id="flow" aria-label="SDLC 四个阶段"></nav>
     <div class="workspace" id="workspace">正在读取本地 Git 工作区…</div>
     <p class="status" id="status" role="status" hidden></p>
 
@@ -59,20 +59,17 @@
         </article>
         <article class="panel">
           <h2>从规约到 Pull Request</h2>
-          <ol><li>从干净的展台基线创建观众工作树。</li><li>在观众目录运行 Qoder CLI，输入 <code>/sdlc-demo</code>，先看失败断言，再生成代码和同版文档。</li><li>人审核 diff、授权提交与推送。从终端创建或更新 PR。</li></ol>
-          <pre>node tools/sdlc-demo/cli.mjs exercise 001
-qodercli
-node tools/sdlc-demo/cli.mjs publish --confirm</pre>
-          <div class="buttons"><a id="pr-link" href="https://github.com/Mongoosesyf/openclaw-2612hackathon-demo/pulls" target="_blank" rel="noreferrer">查看 GitHub PR ↗</a></div>
+          <p>让 Qoder CLI 补上一个行为，检查差异，再由你确认提交和推送。</p>
+          <div class="buttons"><button type="button" class="primary" data-action="develop-example">让 Qoder 增加点分隔电话支持</button><button type="button" data-action="preview">查看差异</button></div>
+          <pre id="diff" hidden></pre>
+          <label id="commit-label" hidden>提交说明 <input id="commit-message" maxlength="100" value="feat(sdlc): improve Agent phone acceptance"></label>
+          <div class="buttons"><button type="button" data-action="commit-pr">确认提交并创建或更新 PR</button><a id="pr-link" href="https://github.com/Mongoosesyf/openclaw-2612hackathon-demo/pulls" target="_blank" rel="noreferrer">查看 GitHub PR ↗</a></div>
         </article>
       </div>
-    </section>
-
-    <section id="build" class="view" hidden>
-      <div class="cards">
+      <div class="cards section-gap" id="build-panel">
         <article class="panel">
           <h2>构建可运行的 Agent 包</h2><p>本机和 GitHub Actions 使用同一条构建命令。产物包含 CLI、实现、规约与合成样例。</p>
-          <div class="buttons"><button type="button" class="primary" data-action="build">在本机打包</button><a id="package-link" hidden href="/api/artifact?name=agent.tgz">下载 Agent 包 ↓</a></div>
+          <div class="buttons"><button type="button" class="primary" data-action="build">打包产物</button><a id="package-link" hidden href="/api/artifact?name=agent.tgz">下载 Agent 包 ↓</a><a href="#testing">去验收 →</a></div>
           <p class="result" id="build-result">尚无本机包。</p>
         </article>
         <article class="panel">
@@ -85,7 +82,13 @@ node tools/sdlc-demo/cli.mjs publish --confirm</pre>
 
     <section id="testing" class="view" hidden>
       <article class="panel">
-        <h2>用人维护的规约验收产物</h2><p>解包后运行 Feature + Asserts，再启动包内 CLI 做样例验收。已有规约见 <code>specs.json</code>，可在 <code>acceptance.json</code> 增补 JSON 输入和输出断言。修改后重新打包。</p>
+        <h2>用人维护的规约验收产物</h2><p>每个用例包含合成输入 <code>rows</code> 和期望输出路径 <code>asserts</code>。保存后重新打包；下次提交会把规约带进 GitHub Actions。</p>
+        <details id="assertion-editor" hidden>
+          <summary>编辑包内断言</summary>
+          <label for="assertion-json">acceptance.json</label>
+          <textarea id="assertion-json" rows="12" spellcheck="false"></textarea>
+          <div class="buttons"><button type="button" data-action="save-assertions">保存断言并打包</button></div>
+        </details>
         <div class="buttons"><button type="button" class="primary" data-action="test-package">测试 Agent 包</button><a id="test-link" hidden href="/api/artifact?name=package-tests.json">下载断言报告 ↓</a></div>
         <p class="result" id="test-result">等待构建产物。</p>
         <div class="table-wrap"><table><thead><tr><th>用例</th><th>断言</th><th>结果</th></tr></thead><tbody id="test-rows"></tbody></table></div>
@@ -97,11 +100,15 @@ node tools/sdlc-demo/cli.mjs publish --confirm</pre>
         <article class="panel">
           <h2>审阅 Changelog</h2><p>可让 Qoder 根据规约、提交记录与通过的断言撰写发布说明。离线时使用规约摘要。</p>
           <div class="buttons"><button type="button" data-action="ai-notes">让 Qoder 写发布说明</button></div>
-          <pre id="notes">暂无 AI 发布说明。</pre>
+          <label for="notes">发布说明草稿</label>
+          <textarea id="notes" rows="8" placeholder="通过验收后生成，或在此编辑…" spellcheck="false"></textarea>
+          <div class="buttons"><button type="button" data-action="save-notes">保存修改</button></div>
         </article>
         <article class="panel">
           <h2>发布到本机</h2><p>只有当前包的全部断言通过，且归档 SHA-256 与验收证据一致，才可以发布。</p>
-          <div class="buttons"><button type="button" class="primary" data-action="release-local">确认本机发布</button></div>
+          <div class="buttons"><button type="button" data-action="release-local">确认本机发布</button><button type="button" class="primary" data-action="github-release">发布 GitHub 预发布</button></div>
+          <p>GitHub 预发布使用已通过 Actions 的同一份包，并附上你保存的说明。</p>
+          <a id="github-release" href="#" target="_blank" rel="noreferrer" hidden>查看 GitHub 预发布 ↗</a>
           <p class="result" id="release-result">尚未发布。</p>
           <div class="buttons" id="release-links" hidden><button type="button" data-action="run-release">运行已发布版本</button><a href="/api/artifact?name=released-agent.tgz">下载已发布的包 ↓</a><a href="/api/artifact?name=release-changelog.md">下载 Changelog ↓</a></div>
           <pre id="release-output" hidden></pre>
@@ -112,19 +119,23 @@ node tools/sdlc-demo/cli.mjs publish --confirm</pre>
     <section id="feedback" class="view" hidden>
       <div class="cards">
         <article class="panel">
-          <h2>把反馈汇成一个问题池</h2><p>三条合成反馈分别来自用户、测试和社区。Qoder 输出类别、优先级和理由。</p>
+          <h2>从 GitHub 拉取反馈</h2><p>准备三条公开的合成演示 Issue，再拉取并让 Qoder 在展台上标记优先级。</p>
+          <div class="buttons"><button type="button" data-action="seed-issues">准备演示 Issues</button><button type="button" data-action="pull-issues">拉取 Issues</button><button type="button" class="primary" data-action="tag-issues">Qoder 打标</button></div>
+          <div id="github-issues" class="feedback-list"></div>
+          <details><summary>离线合成反馈</summary>
           <div class="buttons"><button type="button" class="primary" data-action="feedback">调用 Qoder 打标</button></div>
           <p class="result" id="feedback-result">尚未打标。</p><div id="feedback-list" class="feedback-list"></div>
+          </details>
         </article>
         <article class="panel" id="feedback-repair">
-          <h2>复现，再回到开发</h2><p>选择 FB-01，用历史版本执行同一条断言。随后在观众工作树触发 Qoder 修复，检查 diff 后走新一轮 PR、构建和验收。</p>
+          <h2>复现，再回到开发</h2><p>选择一条可复现的 GitHub Issue，Qoder 生成修复与回归断言，随后回到开发页检查差异并更新 PR。</p>
+          <p id="issue-selection" class="result">请先选择一条可修复的 Issue。</p>
+          <div class="buttons"><button type="button" data-action="repair-issue">复现并修复所选 Issue</button></div>
+          <details><summary>历史版本演练</summary>
           <div class="buttons"><button type="button" data-action="reproduce">复现 FB-01</button></div>
           <p class="result" id="repro-result">等待选择历史回归。</p>
           <div class="buttons"><button type="button" data-action="repair">在观众工作树调用 Qoder 修复</button></div>
-          <pre>node tools/sdlc-demo/cli.mjs exercise 002
-# 进入新建的 audience-002 目录
-node tools/sdlc-demo/cli.mjs repair FB-01
-git diff</pre>
+          </details>
           <a href="#development">↻ 回到 AI 研发</a>
         </article>
       </div>

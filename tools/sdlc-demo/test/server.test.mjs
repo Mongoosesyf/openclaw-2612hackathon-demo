@@ -69,6 +69,12 @@ test('HTTP rejects non-JSON writes', async () => {
 test('HTTP cannot publish, merge or run arbitrary commands', async () => {
   for (const action of ['publish', 'merge', 'exec', 'reset']) assert.equal((await post('/api/action', { action })).status, 400);
 });
+test('HTTP operator actions require the exact local origin and opt-in', async () => {
+  assert.equal((await post('/api/action', { action: 'commit-pr', confirm: true })).status, 403);
+  const denied = await post('/api/action', { action: 'preview' }, { Origin: base });
+  assert.equal(denied.status, 400);
+  assert.match((await denied.json()).error, /SDLC_OPERATOR=1/);
+});
 test('HTTP rejects malformed batches with no raw values in errors', async () => {
   const response = await post('/api/process', { rows: [{ id: 'synthetic-sensitive-marker', result: null, extra: 'synthetic-sensitive-marker' }] });
   assert.equal(response.status, 400);

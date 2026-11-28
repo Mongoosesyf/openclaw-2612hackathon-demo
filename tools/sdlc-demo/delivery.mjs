@@ -56,20 +56,31 @@ function runSample(cwd) {
   return runExecutable(cwd, JSON.parse(readFileSync(join(cwd, 'fixtures', 'results.json'), 'utf8')));
 }
 
-function assertionCases(cwd) {
-  const cases = JSON.parse(readFileSync(join(cwd, 'acceptance.json'), 'utf8'));
-  if (!Array.isArray(cases)) throw new Error('acceptance.json 需要包含用例数组。');
-  const ids = new Set();
-  return cases.map(({ id, title, rows, asserts }) => {
-    if (typeof id !== 'string' || !/^[A-Z0-9-]+$/.test(id) || id === 'PACKAGED-CLI' || ids.has(id) ||
-        typeof title !== 'string' || !title.trim() || !Array.isArray(rows) || !Array.isArray(asserts) || !asserts.length) {
-      throw new Error('acceptance.json 用例需要唯一 id、title、rows 和非空 asserts。');
+export function validateAssertions(cases, cwd = kitRoot) {
+  if (!Array.isArray(cases) || cases.length < 1 || cases.length > 20) throw new Error('请提供 1 到 20 条 JSON 用例。');
+  const specs = JSON.parse(readFileSync(join(cwd, 'specs.json'), 'utf8'));
+  const ids = new Set(['PACKAGED-CLI', ...specs.specs.map((item) => item.testId)]);
+  for (const item of cases) {
+    const { id, title, rows, asserts } = item ?? {};
+    if (typeof id !== 'string' || !/^[A-Z0-9-]{1,40}$/.test(id) || ids.has(id) ||
+        typeof title !== 'string' || !title.trim() || title.length > 240 || !Array.isArray(rows) || rows.length > 50 ||
+        !Array.isArray(asserts) || !asserts.length || asserts.length > 20) throw new Error('用例需要唯一 id、标题、rows 及 1 到 20 条断言。');
+    for (const condition of asserts) {
+      const path = condition?.path;
+      if (!Array.isArray(path) || !path.length || path.length > 20 || !path.every((key) => typeof key === 'string' || Number.isSafeInteger(key)) ||
+          !Object.hasOwn(condition, 'equals')) throw new Error(`${id} 的断言需要有效 path 数组和 equals。`);
     }
     ids.add(id);
+  }
+  return cases;
+}
+
+function assertionCases(cwd) {
+  const cases = validateAssertions(JSON.parse(readFileSync(join(cwd, 'acceptance.json'), 'utf8')), cwd);
+  return cases.map(({ id, title, rows, asserts }) => {
     try {
       const result = runExecutable(cwd, rows);
       for (const assertion of asserts) {
-        if (!Array.isArray(assertion.path) || !assertion.path.length || !Object.hasOwn(assertion, 'equals')) throw new Error('断言需要 path 和 equals。');
         const actual = assertion.path.reduce((value, key) => value != null && Object.hasOwn(value, key) ? value[key] : undefined, result);
         deepStrictEqual(actual, assertion.equals, `字段 ${assertion.path.join('.')} 不符合预期。`);
       }
@@ -114,10 +125,12 @@ export function releaseLocal() {
   }
   artifactBytes(candidate);
   const ai = load('ai-notes.json');
-  const summary = current(ai) && ai.digest === candidate.digest ? ai.text : null;
+  const draft = load('operator-notes.json');
+  const notesKind = current(draft) ? 'edited' : current(ai) && ai.digest === candidate.digest ? 'qoder' : 'spec';
+  const summary = notesKind === 'edited' ? draft.text : notesKind === 'qoder' ? ai.text : null;
   const spec = JSON.parse(readFileSync(join(kitRoot, 'specs.json'), 'utf8'));
-  const log = [`# Agent 本机发布 ${candidate.digest.slice(0, 12)}`, '', `提交 ${candidate.head ?? '无'}`, `包 SHA-256 ${candidate.digest}`, `产物验收 ${tests.passed}/${tests.total}`, '', summary ? '## Qoder AI 发布说明' : '## 规约摘要', '', summary ?? spec.feature, ''].join('\n');
-  const report = { ...candidate, time: new Date().toISOString(), target: 'local', passed: tests.passed, total: tests.total, notesKind: summary ? 'qoder' : 'spec', changelog: log };
+  const log = [`# Agent 本机发布 ${candidate.digest.slice(0, 12)}`, '', `提交 ${candidate.head ?? '无'}`, `包 SHA-256 ${candidate.digest}`, `产物验收 ${tests.passed}/${tests.total}`, '', summary ? '## 发布说明' : '## 规约摘要', '', summary ?? spec.feature, ''].join('\n');
+  const report = { ...candidate, time: new Date().toISOString(), target: 'local', passed: tests.passed, total: tests.total, notesKind, changelog: log };
   save('release.json', report);
   record('release', 'passed', 'Agent 已发布到本机', candidate.digest.slice(0, 12), 'released-agent.tgz');
   return report;

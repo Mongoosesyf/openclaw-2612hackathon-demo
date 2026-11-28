@@ -2,10 +2,11 @@ import { createServer } from 'node:http';
 import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { runAction } from './cli.mjs';
+import { check, publish, runAction, stageDocsGate, sync, verify } from './cli.mjs';
 import { command, getState, kitRoot, load, stateDir } from './runtime.mjs';
 import { artifactBytes } from './delivery.mjs';
 import { feedbackSamples } from './assistant.mjs';
+import { operatorActions, runOperator } from './operator.mjs';
 
 const artifacts = new Set(['tests.json', 'reproduction.json', 'review.json', 'ai-review.json', 'CHANGELOG.md', 'SUMMARY.md', 'unit-tests.txt', 'build.json', 'package-tests.json', 'release.json']);
 const pages = new Map([
@@ -70,12 +71,14 @@ export function createDemoServer() {
           if (!run.stdout.trim()) return json(500, { error: '处理执行器未返回结果，请检查当前模块语法。' });
           return json(run.code === 0 ? 200 : 400, JSON.parse(run.stdout));
         }
-        if (!actions.has(data?.action)) return json(400, { error: 'Git 提交、推送与合并由操作员处理。' });
+        const operatorRequest = operatorActions.has(data?.action);
+        if (!actions.has(data?.action) && !operatorRequest) return json(400, { error: '不支持此操作。' });
+        if (operatorRequest && req.headers.origin !== `http://${host}`) return json(403, { error: '请从本机展台页面发起操作。' });
         if (aiActions.includes(data.action) && process.env.SDLC_AI !== '1') return json(403, { error: '请用 SDLC_AI=1 启动展台以调用登录后的 Qoder CLI。' });
         if (busy) return json(409, { error: '已有证据任务执行中，请稍后再试。' });
         busy = true;
         try {
-          const result = await runAction(data.action);
+          const result = operatorRequest ? await runOperator(data, { check, publish, stageDocsGate, sync, verify }) : await runAction(data.action);
           return json(200, { ok: true, message: data.action === 'reproduce' ? '历史版本真实失败已记录，当前实现未修改。' : '操作完成，请查看对应证据。', result });
         } finally { busy = false; }
       }

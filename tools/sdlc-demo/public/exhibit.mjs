@@ -1,9 +1,8 @@
 const stages = [
-  { id: 'development', name: 'AI 辅助研发', product: '规约 · 分支 · PR', motif: 'CODE', text: '从人维护的规约出发，让 Qoder 读代码、写实现和产品说明。提交和推送前由人检查 diff。' },
-  { id: 'build', name: '持续集成', product: 'PR 事件 · Agent 包', motif: 'BUILD', text: 'PR 触发 GitHub Actions。流水线把当前版本打成一个可以下载、解包和运行的 Agent。' },
-  { id: 'testing', name: '自动化验收', product: 'Feature · Asserts', motif: 'TEST', text: '把构建产物交给人维护的规约。执行并展示每条断言，决定这个包能否发布。' },
-  { id: 'release', name: '发布上线', product: '门禁 · Changelog', motif: 'SHIP', text: '从通过验收的包发布本机版本。人确认发布说明，包、断言和说明用同一个 SHA-256 关联。' },
-  { id: 'feedback', name: '反馈与修复', product: '来源 · 打标 · 回流', motif: 'LOOP', text: '把用户、自动化测试与社区反馈汇到一起。AI 打标，选择一条历史回归，复现后把修复交回开发。' },
+  { id: 'development', name: '研发与构建', product: 'Qoder · PR · Agent 包', motif: 'CODE', text: '让 Qoder CLI 改代码，核对差异后提交 PR，再点击打包，将可运行的包送去测试。' },
+  { id: 'testing', name: '自动化验收', product: 'Feature · Asserts', motif: 'TEST', text: '编辑规约并执行包内断言。GitHub Actions 对 PR 的准确版本自动测试。' },
+  { id: 'release', name: '发布', product: '门禁 · Changelog', motif: 'SHIP', text: '生成并审阅 Changelog。远端预发布使用通过 GitHub Actions 验收的同一份包。' },
+  { id: 'feedback', name: '反馈与修复', product: 'GitHub Issues · 回流', motif: 'LOOP', text: '拉取真实 GitHub Issues，请 Qoder 打标，再选择一条复现和修改，回到研发更新 PR。' },
 ];
 const $ = (id) => document.getElementById(id);
 const home = { title: [...$('title').childNodes], text: $('description').textContent };
@@ -15,13 +14,23 @@ const node = (tag, text, className) => {
 };
 const short = (value) => value?.slice(0, 12) ?? '无';
 const decision = { passed: '通过', failed: '失败', pending: '等待' };
-const feedbackActions = ['feedback', 'ai-notes', 'repair'];
+const feedbackActions = new Set(['feedback', 'ai-notes', 'repair', 'develop-example', 'tag-issues', 'repair-issue', 'commit-pr']);
+const operatorActions = new Set(['preview', 'develop-example', 'save-assertions', 'commit-pr', 'save-notes', 'github-release', 'seed-issues', 'pull-issues', 'tag-issues', 'repair-issue']);
+const confirmations = {
+  'commit-pr': '提交当前差异，推送此观众分支，并创建或更新公开 GitHub PR？',
+  'github-release': '将 CI 产物与已保存的 Changelog 发布为公开 GitHub 预发布？',
+  'seed-issues': '在演示仓库创建三条公开的合成 Issues？',
+};
 const buttons = Array.from(document.querySelectorAll('[data-action]'));
 const tiles = Array.from(document.querySelectorAll('.tile'));
 let state;
 let samples = [];
 let assertions = [];
 let busy = false;
+let patchStamp;
+let selectedIssue;
+let assertionEdited = false;
+let notesEdited = false;
 
 for (const [index, stage] of stages.entries()) {
   const anchor = document.createElement('a');
@@ -32,7 +41,7 @@ for (const [index, stage] of stages.entries()) {
 
 function navigate() {
   const key = location.hash.slice(1).replace(/^hall=/, '');
-  const index = stages.findIndex((stage) => stage.id === key);
+  const index = stages.findIndex((stage) => stage.id === (key === 'build' ? 'development' : key));
   const active = stages[index];
   const section = active?.id ?? 'home';
   for (const view of document.querySelectorAll('.view')) view.hidden = view.id !== section;
@@ -53,7 +62,7 @@ function navigate() {
   $('next').hidden = !active;
   const following = stages[(index + 1) % stages.length];
   $('next').href = '#' + following.id;
-  $('next').textContent = `${index === 4 ? '开始下一轮' : '下一阶段'} · ${following.name} →`;
+  $('next').textContent = `${index === stages.length - 1 ? '开始下一轮' : '下一阶段'} · ${following.name} →`;
 }
 
 function announce(message, error = false) {
@@ -126,11 +135,44 @@ function renderFeedback(release, feedback) {
 function gateButtons() {
   for (const button of buttons) {
     const action = button.dataset.action;
-    const enabled = !feedbackActions.includes(action) || state?.aiEnabled;
+    const enabled = !feedbackActions.has(action) || state?.aiEnabled;
     const audience = action !== 'repair' || /^demo\/audience-/.test(state?.repo.branch ?? '');
-    button.disabled = busy || !enabled || !audience;
-    button.title = !enabled ? '以 SDLC_AI=1 启动展台后可调用登录后的 Qoder CLI' : !audience ? '请在观众工作树启动展台' : '';
+    const operator = !operatorActions.has(action) || state?.operatorEnabled;
+    const ready = (action !== 'commit-pr' || patchStamp) && (action !== 'repair-issue' || selectedIssue);
+    button.disabled = busy || !enabled || !audience || !operator || !ready;
+    button.title = !operator || !audience ? '请在观众工作树启用交互模式' : !enabled ? '请启用 Qoder CLI' : '';
   }
+}
+
+function showPatch(value) {
+  patchStamp = value;
+  $('diff').textContent = value.patch || '工作区无未提交差异。已有观众提交时可以重试推送。';
+  $('diff').hidden = false;
+  $('commit-label').hidden = false;
+}
+
+function renderIssues(items = []) {
+  if (!items.some((item) => item.number === selectedIssue)) selectedIssue = undefined;
+  $('github-issues').replaceChildren(...items.map((item) => {
+    const article = node('article', '');
+    const link = node('a', `#${item.number} ${item.title} ↗`);
+    if (item.url.startsWith('https://github.com/Mongoosesyf/openclaw-2612hackathon-demo/issues/')) link.href = item.url;
+    link.target = '_blank';
+    link.rel = 'noreferrer';
+    article.append(link, node('p', item.priority ? `${item.priority} · ${item.reason}` : item.body));
+    if (item.repair) {
+      const select = node('button', selectedIssue === item.number ? '已选择' : '选择此 Issue', 'plain');
+      select.type = 'button';
+      select.addEventListener('click', () => {
+        selectedIssue = item.number;
+        renderIssues(items);
+        gateButtons();
+      });
+      article.append(select);
+    }
+    return article;
+  }));
+  $('issue-selection').textContent = selectedIssue ? `已选择 GitHub Issue #${selectedIssue}` : '请先选择一条可修复的 Issue。';
 }
 
 function render() {
@@ -146,8 +188,13 @@ function render() {
   $('test-link').hidden = !packageReport;
   result('test-result', packageReport ? `${packageReport.stale ? '已过期' : '产物验收'} · ${packageReport.passed}/${packageReport.total} 通过 · 包 ${short(packageReport.digest)}` : '等待本机产物验收。', Boolean(packageReport?.failed));
   renderTests(packageReport);
-  $('notes').textContent = notes?.digest && notes.digest === build?.digest && !notes.stale ? notes.text : '暂无当前包的 AI 发布说明。';
-  result('release-result', release ? `本机发布 · ${short(release.digest)} · ${release.passed}/${release.total} 通过 · ${release.notesKind === 'qoder' ? 'AI 发布说明' : '规约摘要'}` : '尚未发布。');
+  $('assertion-editor').hidden = !state.operatorEnabled;
+  if (!assertionEdited) $('assertion-json').value = JSON.stringify(assertions, null, 2);
+  if (!notesEdited) $('notes').value = (reports.draft && !reports.draft.stale ? reports.draft.text : null) ?? (notes && !notes.stale ? notes.text : '');
+  $('github-release').hidden = !reports.githubRelease?.url;
+  if (reports.githubRelease?.url) $('github-release').href = reports.githubRelease.url;
+  renderIssues(reports.issues?.items);
+  result('release-result', release ? `本机发布 · ${short(release.digest)} · ${release.passed}/${release.total} 通过 · ${{ qoder: 'AI 发布说明', edited: '人工审核说明', spec: '规约摘要' }[release.notesKind]}` : '尚未本机发布。');
   $('release-links').hidden = !release;
   renderFeedback(release, feedback);
   const historical = reproduction?.cases.find((item) => item.id === 'INTERNATIONAL-PHONE');
@@ -175,12 +222,15 @@ async function refresh() {
 }
 
 $('refresh').addEventListener('click', () => refresh().then(() => announce('已刷新本地证据。')).catch((error) => announce(error.message, true)));
+$('assertion-json').addEventListener('input', () => { assertionEdited = true; });
+$('notes').addEventListener('input', () => { notesEdited = true; });
 for (const button of buttons) {
   button.addEventListener('click', async () => {
     if (busy) return;
+    const action = button.dataset.action;
+    if (confirmations[action] && !window.confirm(confirmations[action])) return;
     busy = true;
     gateButtons();
-    const action = button.dataset.action;
     announce(`${button.textContent}正在执行…`);
     try {
       if (action === 'sample') {
@@ -196,8 +246,28 @@ for (const button of buttons) {
         $('output').hidden = false;
         announce('Agent 已返回实际处理结果。');
       } else {
-        const response = await request('/api/action', { action });
+        const data = { action, confirm: Boolean(confirmations[action]) };
+        if (action === 'commit-pr') Object.assign(data, { head: patchStamp.head, hash: patchStamp.hash, message: $('commit-message').value });
+        if (action === 'repair-issue') data.number = selectedIssue;
+        if (action === 'save-notes') data.text = $('notes').value;
+        if (action === 'save-assertions') {
+          try { data.cases = JSON.parse($('assertion-json').value); } catch { throw new Error('断言必须是有效的 JSON 数组。'); }
+        }
+        const response = await request('/api/action', data);
+        if (action === 'save-assertions' || action === 'develop-example' || action === 'repair-issue') assertionEdited = false;
+        if (action === 'save-notes' || action === 'ai-notes') notesEdited = false;
         await refresh();
+        if (action === 'ai-notes') {
+          $('notes').value = response.result.text;
+          notesEdited = true;
+        }
+        if (['preview', 'develop-example', 'repair-issue'].includes(action)) showPatch(response.result);
+        if (action === 'commit-pr') {
+          patchStamp = undefined;
+          $('diff').hidden = true;
+          $('commit-label').hidden = true;
+        }
+        if (action === 'repair-issue') location.hash = 'development';
         if (action === 'release-local') $('release-output').hidden = true;
         if (action === 'run-release') {
           $('release-output').textContent = JSON.stringify({ sha256: response.result.digest, ...response.result.output.summary }, null, 2);

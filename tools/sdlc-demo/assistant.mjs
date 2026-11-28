@@ -13,7 +13,7 @@ function qoder(prompt) {
   const npmEntry = process.env.APPDATA && join(process.env.APPDATA, 'npm', 'node_modules', '@qoder-ai', 'qodercli', 'bundle', 'qodercli.js');
   const entry = process.env.SDLC_QODER_ENTRY || (process.platform === 'win32' && npmEntry && existsSync(npmEntry) ? npmEntry : null);
   const args = ['--no-session-persistence', '--tools=', '--strict-mcp-config', '--output-format', 'text', '-p'];
-  const options = { input: prompt + '\n', timeout: 120000 };
+  const options = { input: prompt + '\n', timeout: 120000, env: { ...process.env, QODER_ENV: 'prod' } };
   const result = entry
     ? command(process.execPath, [basename(entry), ...args], { ...options, cwd: dirname(entry) })
     : command('qodercli', args, options);
@@ -24,7 +24,7 @@ function qoder(prompt) {
   return result.stdout.trim();
 }
 
-function jsonReply(prompt) {
+export function jsonReply(prompt) {
   try {
     return JSON.parse(qoder(prompt).replace(/^\x60\x60\x60(?:json)?\s*|\s*\x60\x60\x60$/gi, ''));
   } catch (error) {

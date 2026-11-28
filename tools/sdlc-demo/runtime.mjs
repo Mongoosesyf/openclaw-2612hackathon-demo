@@ -6,8 +6,11 @@ import { fileURLToPath } from 'node:url';
 
 export const kitRoot = realpathSync.native(dirname(fileURLToPath(import.meta.url)));
 export const repository = 'Mongoosesyf/openclaw-2612hackathon-demo';
+export const exhibitBase = 'sdlc/exhibit-base';
 export function command(bin, args, options = {}) {
-  const result = spawnSync(bin, args, { cwd: kitRoot, encoding: 'utf8', timeout: 120000, maxBuffer: 4 * 1024 * 1024, ...options });
+  const env = { ...process.env };
+  delete env.QODER_PERSONAL_ACCESS_TOKEN;
+  const result = spawnSync(bin, args, { cwd: kitRoot, encoding: 'utf8', timeout: 120000, maxBuffer: 4 * 1024 * 1024, env, ...options });
   return { code: result.status ?? 1, stdout: result.stdout ?? '', stderr: result.error?.message ?? result.stderr ?? '' };
 }
 const detected = command('git', ['rev-parse', '--show-toplevel']);
@@ -19,6 +22,15 @@ export function git(args) {
 }
 export function requireGit() {
   if (!repoRoot) throw new Error('需要先将套件接入已克隆的 OpenClaw 仓库。');
+}
+export function isAudience(repo) {
+  return /^demo\/audience-[a-z0-9-]+$/.test(repo.branch) &&
+    /^(?:https:\/\/github\.com\/|git@github\.com:)Mongoosesyf\/openclaw-2612hackathon-demo(?:\.git)?\/?$/i.test(repo.remote ?? '');
+}
+export function pushAudience(branch) {
+  const cli = process.env.SDLC_GH_BIN || 'gh';
+  const helper = "!" + "'" + cli.replaceAll('\\', '/').replaceAll("'", "'\\''") + "' auth git-credential";
+  return git(['-c', 'credential.helper=', '-c', 'credential.https://github.com.helper=' + helper, 'push', '-u', 'origin', branch]);
 }
 export function getRepo() {
   return {
@@ -34,7 +46,7 @@ export function trackedInputs() {
     ...walk(join(repoRoot, '.qoder', 'skills', 'sdlc-demo')),
     ...['.qoder/settings.json', '.qoder/agents/sdlc-reviewer.md', '.github/workflows/agent-sdlc.yml', 'config/test-lines-allocations/sdlc-exhibit.txt', '.gitignore'].map((name) => join(repoRoot, name)),
   ] : [];
-  return [...['src', 'test', 'docs', 'public', 'fixtures'].flatMap((name) => walk(join(kitRoot, name))), ...['.gitignore', 'specs.json', 'acceptance.json', 'AGENTS.md', 'package.json', 'cli.mjs', 'runtime.mjs', 'delivery.mjs', 'assistant.mjs', 'server.mjs', 'hook.mjs', 'spec-runner.mjs', 'process-runner.mjs'].map((name) => join(kitRoot, name)), ...integration].filter(existsSync).sort();
+  return [...['src', 'test', 'docs', 'public', 'fixtures'].flatMap((name) => walk(join(kitRoot, name))), ...['.gitignore', 'specs.json', 'acceptance.json', 'AGENTS.md', 'package.json', 'cli.mjs', 'runtime.mjs', 'delivery.mjs', 'assistant.mjs', 'operator.mjs', 'server.mjs', 'hook.mjs', 'spec-runner.mjs', 'process-runner.mjs'].map((name) => join(kitRoot, name)), ...integration].filter(existsSync).sort();
 }
 export function contentHash() {
   const hash = createHash('sha256');
@@ -68,7 +80,7 @@ export function getState() {
   const repo = getRepo();
   const fresh = (report) => report ? { ...report, stale: report.hash !== currentHash || report.head !== repo.head } : null;
   return {
-    repo, events, aiEnabled: process.env.SDLC_AI === '1', spec: (() => {
+    repo, events, aiEnabled: process.env.SDLC_AI === '1', operatorEnabled: process.env.SDLC_OPERATOR === '1' && isAudience(repo), spec: (() => {
       const spec = JSON.parse(readFileSync(join(kitRoot, 'specs.json'), 'utf8'));
       return { ...spec, asserts: spec.specs.map((entry) => ({ id: entry.testId, title: entry.spec.split('\n')[0].replace(/^Feature: /, ''), asserts: entry.spec.split('\n').slice(1).map((line) => line.replace(/^Asserts: /, '')) })) };
     })(),
@@ -77,6 +89,7 @@ export function getState() {
       reproduction: fresh(load('reproduction.json')), docs: fresh(load('docs.json')),
       build: fresh(load('build.json')), packageTests: fresh(load('package-tests.json')),
       release: fresh(load('release.json')), aiNotes: fresh(load('ai-notes.json')), feedback: fresh(load('feedback.json')),
+      issues: load('issues.json'), draft: fresh(load('operator-notes.json')), githubRelease: fresh(load('github-release.json')),
       ci: (() => { const ci = load('ci.json'); return ci ? { ...ci, stale: ci.head !== repo.head || repo.dirty } : null; })(),
     },
   };
