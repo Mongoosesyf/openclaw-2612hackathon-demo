@@ -289,8 +289,9 @@ function render() {
     document.createTextNode(`${repo.branch} · ${short(repo.head)} · ${repo.dirty ? '有本地改动' : '工作树干净'} · AI ${state.aiEnabled ? '已启用' : '未启用'}`),
   );
   $('operator-hint').hidden = Boolean(state.operatorEnabled && state.aiEnabled);
+  const remoteHasHead = current(reports.pushed) || ci?.head === repo.head;
   setGithubLink('dev-branch', repo.branchUrl);
-  setGithubLink('dev-commit', repo.commitUrl);
+  setGithubLink('dev-commit', remoteHasHead ? repo.commitUrl : undefined);
   setGithubLink('release-branch', repo.branchUrl);
   const currentPr = current(reports.pullRequest) ? reports.pullRequest : current(ci) ? ci : null;
   setGithubLink('pr-link', currentPr?.url, pullsUrl);
