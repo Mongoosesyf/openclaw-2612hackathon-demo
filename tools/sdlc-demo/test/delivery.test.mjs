@@ -21,6 +21,8 @@ test('delivery tests the packaged executable and only releases matching passing 
   assert.equal(verified.code, 0, verified.stderr);
   const results = JSON.parse(verified.stdout);
   assert.equal(results.failed, 0);
+  assert.ok(results.cases.some((entry) => entry.id === 'FILE-EDIT-UNIQUE' && entry.status === 'passed'));
+  assert.ok(results.cases.some((entry) => entry.id === 'FILE-EDIT-AMBIGUOUS' && entry.status === 'passed'));
   assert.equal(results.cases.at(-1).id, 'PACKAGED-CLI');
   assert.equal(results.digest, report.digest);
   const released = run('release-local');
@@ -29,6 +31,7 @@ test('delivery tests the packaged executable and only releases matching passing 
   const executed = run('run-release');
   assert.equal(executed.code, 0, executed.stderr);
   assert.equal(JSON.parse(executed.stdout).output.summary.redactions, 10);
+  assert.equal(JSON.parse(executed.stdout).fileOutput.status, 'edited');
   const artifact = join(state, 'packages', report.file);
   writeFileSync(artifact, Buffer.concat([readFileSync(artifact), Buffer.from('changed')]));
   assert.notEqual(run('release-local').code, 0);

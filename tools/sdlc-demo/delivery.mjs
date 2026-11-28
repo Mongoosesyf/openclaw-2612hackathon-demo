@@ -4,8 +4,9 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { command, contentHash, getRepo, kitRoot, load, record, reportStamp, save, stateDir } from './runtime.mjs';
+import { samplePath, sampleText } from './src/file-tools.mjs';
 
-const files = ['src/result-pipeline.mjs', 'process-runner.mjs', 'spec-runner.mjs', 'specs.json', 'acceptance.json', 'test/spec-cases.mjs', 'fixtures/results.json', 'docs/result-pipeline.md'];
+const files = ['src/result-pipeline.mjs', 'src/file-tools.mjs', 'process-runner.mjs', 'file-runner.mjs', 'spec-runner.mjs', 'specs.json', 'acceptance.json', 'test/spec-cases.mjs', 'fixtures/results.json', 'docs/result-pipeline.md'];
 const digestOf = (bytes) => createHash('sha256').update(bytes).digest('hex');
 const current = (report) => report?.hash === contentHash() && report?.head === getRepo().head;
 const archiveName = (digest) => `agent-${digest}.tgz`;
@@ -42,6 +43,24 @@ function runExecutable(cwd, rows) {
   return JSON.parse(successful(result, 'Agent CLI 执行失败'));
 }
 
+export function runFileSample(cwd = kitRoot, input = {
+  fixture: sampleText,
+  operation: { tool: 'edit', path: samplePath, oldText: 'Agent file editing: pending', newText: 'Agent file editing: verified' },
+}) {
+  const result = command(process.execPath, ['file-runner.mjs'], { cwd, input: JSON.stringify(input), timeout: 10000 });
+  const output = JSON.parse(result.stdout || '{}');
+  if (result.code !== 0) throw new Error(output.error || '文件工具执行失败。');
+  return output;
+}
+
+export function checkToolAssertion(cwd, { rows, fixture, operation, asserts }) {
+  const result = operation ? runFileSample(cwd, { fixture, operation }) : runExecutable(cwd, rows);
+  for (const assertion of asserts) {
+    const actual = assertion.path.reduce((value, key) => value != null && Object.hasOwn(value, key) ? value[key] : undefined, result);
+    deepStrictEqual(actual, assertion.equals, `字段 ${assertion.path.join('.')} 不符合预期。`);
+  }
+}
+
 function withPackage(bytes, run) {
   const cwd = mkdtempSync(join(tmpdir(), 'sdlc-agent-'));
   try {
@@ -61,9 +80,12 @@ export function validateAssertions(cases, cwd = kitRoot) {
   const specs = JSON.parse(readFileSync(join(cwd, 'specs.json'), 'utf8'));
   const ids = new Set(['PACKAGED-CLI', ...specs.specs.map((item) => item.testId)]);
   for (const item of cases) {
-    const { id, title, rows, asserts } = item ?? {};
+    const { id, title, rows, fixture, operation, asserts } = item ?? {};
+    const validInput = operation === undefined ? Array.isArray(rows) && rows.length <= 50 :
+      rows === undefined && typeof fixture === 'string' && fixture.length <= 20000 && operation?.path === samplePath &&
+      (operation.tool === 'read' || (operation.tool === 'edit' && typeof operation.oldText === 'string' && operation.oldText.length > 0 && typeof operation.newText === 'string'));
     if (typeof id !== 'string' || !/^[A-Z0-9-]{1,40}$/.test(id) || ids.has(id) ||
-        typeof title !== 'string' || !title.trim() || title.length > 240 || !Array.isArray(rows) || rows.length > 50 ||
+        typeof title !== 'string' || !title.trim() || title.length > 240 || !validInput ||
         !Array.isArray(asserts) || !asserts.length || asserts.length > 20) throw new Error('用例需要唯一 id、标题、rows 及 1 到 20 条断言。');
     for (const condition of asserts) {
       const path = condition?.path;
@@ -77,13 +99,10 @@ export function validateAssertions(cases, cwd = kitRoot) {
 
 function assertionCases(cwd) {
   const cases = validateAssertions(JSON.parse(readFileSync(join(cwd, 'acceptance.json'), 'utf8')), cwd);
-  return cases.map(({ id, title, rows, asserts }) => {
+  return cases.map((item) => {
+    const { id, title } = item;
     try {
-      const result = runExecutable(cwd, rows);
-      for (const assertion of asserts) {
-        const actual = assertion.path.reduce((value, key) => value != null && Object.hasOwn(value, key) ? value[key] : undefined, result);
-        deepStrictEqual(actual, assertion.equals, `字段 ${assertion.path.join('.')} 不符合预期。`);
-      }
+      checkToolAssertion(cwd, item);
       return { id, title, status: 'passed' };
     } catch (error) {
       return { id, title, status: 'failed', detail: error.message };
@@ -139,5 +158,9 @@ export function releaseLocal() {
 export function runRelease() {
   const release = load('release.json');
   if (!release) throw new Error('请先发布本机版本。');
-  return { digest: release.digest, output: withPackage(artifactBytes(release), runSample) };
+  return withPackage(artifactBytes(release), (cwd) => ({
+    digest: release.digest,
+    output: runSample(cwd),
+    fileOutput: release.files?.includes('file-runner.mjs') ? runFileSample(cwd) : undefined,
+  }));
 }

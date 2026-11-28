@@ -1,4 +1,5 @@
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { basename, dirname, join } from 'node:path';
 import { command, contentHash, getRepo, git, kitRoot, load, record, reportStamp, save } from './runtime.mjs';
 import { artifactBytes } from './delivery.mjs';
@@ -9,10 +10,11 @@ export const feedbackSamples = [
   { id: 'FB-03', source: '社区舆情', title: '希望下载的示例附带字段说明', detail: '模拟社区讨论，希望更容易解释 tags 和 severity。' },
 ];
 
-function qoder(prompt) {
+function qoder(prompt, mcpConfig) {
   const npmEntry = process.env.APPDATA && join(process.env.APPDATA, 'npm', 'node_modules', '@qoder-ai', 'qodercli', 'bundle', 'qodercli.js');
   const entry = process.env.SDLC_QODER_ENTRY || (process.platform === 'win32' && npmEntry && existsSync(npmEntry) ? npmEntry : null);
   const args = ['--no-session-persistence', '--tools=', '--strict-mcp-config', '--output-format', 'text', '-p'];
+  if (mcpConfig) args.push('--mcp-config', mcpConfig, '--allowed-tools', 'mcp__sdlc_files__read,mcp__sdlc_files__edit');
   const options = { input: prompt + '\n', timeout: 120000, env: { ...process.env, QODER_ENV: 'prod' } };
   const result = entry
     ? command(process.execPath, [basename(entry), ...args], { ...options, cwd: dirname(entry) })
@@ -30,6 +32,26 @@ export function jsonReply(prompt) {
   } catch (error) {
     if (error instanceof SyntaxError) throw new Error('Qoder 没有返回有效 JSON，请重试。');
     throw error;
+  }
+}
+
+export function useQoderFiles(path, before, prompt, inspect = () => undefined) {
+  const directory = mkdtempSync(join(tmpdir(), 'sdlc-qoder-files-'));
+  const file = join(directory, path);
+  const config = join(directory, 'mcp.json');
+  try {
+    mkdirSync(dirname(file), { recursive: true });
+    writeFileSync(file, before);
+    writeFileSync(config, JSON.stringify({ mcpServers: { sdlc_files: {
+      command: process.execPath, args: [join(kitRoot, 'file-mcp.mjs'), directory, path],
+    } } }));
+    const reply = qoder(prompt, config);
+    const trace = join(directory, 'calls.jsonl');
+    const calls = existsSync(trace) ? readFileSync(trace, 'utf8').trim().split('\n').map((line) => JSON.parse(line)) : [];
+    if (calls[0]?.tool !== 'read' || !calls.some((call) => call.tool === 'edit')) throw new Error('Qoder 没有完成实际的 read 和 edit 调用。');
+    return { path, before, after: readFileSync(file, 'utf8'), calls, reply, evidence: inspect(directory) };
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
   }
 }
 

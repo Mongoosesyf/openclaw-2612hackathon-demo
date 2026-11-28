@@ -1,15 +1,16 @@
 import { createHash } from 'node:crypto';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
-import { jsonReply } from './assistant.mjs';
-import { build, testPackage, validateAssertions } from './delivery.mjs';
+import { jsonReply, useQoderFiles } from './assistant.mjs';
+import { build, checkToolAssertion, runFileSample, validateAssertions } from './delivery.mjs';
 import { command, contentHash, exhibitBase, getRepo, gh, git, isAudience, kitRoot, load, record, repository, repoRoot, reportStamp, save, stateDir } from './runtime.mjs';
 
 const source = 'tools/sdlc-demo/src/result-pipeline.mjs';
 const docs = 'tools/sdlc-demo/docs/result-pipeline.md';
 const specs = 'tools/sdlc-demo/acceptance.json';
-const editable = [source, docs, specs];
+const editable = [source, 'tools/sdlc-demo/src/file-tools.mjs', docs, specs];
 const issues = [
+  { title: '[SDLC Demo] 文件工具编辑后应保留 Windows CRLF', body: '合成发布记录采用 Windows CRLF。编辑一行并插入新行时，新行也应使用 CRLF。', example: 'file-crlf' },
   { title: '[SDLC Demo] +86 电话支持点分隔', body: '展台合成样例。输出中的 +86 138.0000.0000 应替换为电话脱敏标记，普通 request ID 应保留。', example: 'cn-dot' },
   { title: '[SDLC Demo] 超时结果需要更清楚的说明', body: '展台合成反馈。用户希望看到 stability 类别与优先级的含义。' },
   { title: '[SDLC Demo] 下载样例希望保留结构', body: '展台合成测试反馈。希望在样例中说明嵌套数组和计数的预期。' },
@@ -18,7 +19,70 @@ const examples = {
   'us-dot': { id: 'US-DOT-PHONE', phone: '+1 202.555.0100', requestId: 'req+1202.555.0100', country: '+1' },
   'cn-dot': { id: 'CN-DOT-PHONE', phone: '+86 138.0000.0000', requestId: 'req+86138.0000.0000', country: '+86' },
 };
-export const operatorActions = new Set(['preview', 'develop-example', 'save-assertions', 'commit-pr', 'save-notes', 'github-release', 'seed-issues', 'pull-issues', 'tag-issues', 'repair-issue']);
+export const operatorActions = new Set(['preview', 'develop-example', 'develop-file', 'save-assertions', 'commit-pr', 'save-notes', 'github-release', 'seed-issues', 'pull-issues', 'tag-issues', 'repair-issue']);
+
+const filePath = 'release-notes.md';
+const editCase = (id, title, fixture, oldText, newText, status, content) => ({
+  id, title, fixture, operation: { tool: 'edit', path: filePath, oldText, newText },
+  asserts: [{ path: ['status'], equals: status }, { path: ['content'], equals: content }],
+});
+const noChange = editCase('FILE-EDIT-NO-CHANGE', '相同内容返回 unchanged', 'Agent: verified\n',
+  'Agent: verified', 'Agent: verified', 'unchanged', 'Agent: verified\n');
+const crlf = editCase('FILE-EDIT-CRLF', '编辑多行后保留 Windows CRLF 换行', 'Agent: pending\r\nRedaction: verified\r\n',
+  'Agent: pending', 'Agent: verified\nAgent tests: passed', 'edited', 'Agent: verified\r\nAgent tests: passed\r\nRedaction: verified\r\n');
+const replacementLine = '  const replacement = newText;';
+const writeAnchor = '  const content = before.slice(0, start) + replacement + before.slice(start + oldText.length);';
+const unchangedLine = "  if (oldText === replacement) return { status: 'unchanged', path: allowedPath, content: before };";
+const crlfLine = "  const replacement = before.includes('\\r\\n') ? newText.replace(/\\r?\\n/g, '\\r\\n') : newText;";
+const fileSource = 'src/file-tools.mjs';
+
+export function reproduceFileFeedback() {
+  const actual = runFileSample(kitRoot, crlf);
+  return { id: crlf.id, actual: actual.content, expected: crlf.asserts[1].equals,
+    passed: actual.status === crlf.asserts[0].equals && actual.content === crlf.asserts[1].equals };
+}
+
+function developFile(feedback, preview) {
+  const test = feedback ? crlf : noChange;
+  const current = runFileSample(kitRoot, test);
+  if (test.asserts.every(({ path: [key], equals }) => current[key] === equals)) return { ...preview(), alreadyFixed: true };
+  const stamp = reportStamp();
+  const path = join(kitRoot, fileSource);
+  const before = readFileSync(path, 'utf8');
+  const anchor = feedback ? replacementLine : writeAnchor;
+  const edit = feedback ? crlfLine : unchangedLine + (before.includes('\r\n') ? '\r\n' : '\n') + writeAnchor;
+  const expected = before.replace(anchor, () => edit);
+  const trace = useQoderFiles(fileSource, before,
+    '你是 OpenClaw fork 展台的开发 Agent。必须先调用 MCP read，再用 MCP edit 对唯一匹配的整行做以下修改。'
+    + '只做这处代码改动，不执行其它命令。参数必须是 JSON 中的这两个原样字符串。'
+    + JSON.stringify({ oldText: anchor, newText: edit }), (directory) => {
+      if (readFileSync(join(directory, fileSource), 'utf8') !== expected || expected === before) throw new Error('Qoder 未完成指定源码修改。');
+      cpSync(join(kitRoot, 'file-runner.mjs'), join(directory, 'file-runner.mjs'));
+      const cases = JSON.parse(readFileSync(join(kitRoot, 'acceptance.json'), 'utf8')).filter((item) => item.operation);
+      for (const item of [...cases, test]) checkToolAssertion(directory, item);
+      return { id: test.id, before: 'failed', after: 'passed' };
+    });
+  if (contentHash() !== stamp.hash || getRepo().head !== stamp.head) throw new Error('工作区发生变化，请重新运行。');
+  const assertionPath = join(kitRoot, 'acceptance.json');
+  const docPath = join(kitRoot, 'docs/result-pipeline.md');
+  const assertions = readFileSync(assertionPath, 'utf8');
+  const doc = readFileSync(docPath, 'utf8');
+  const cases = validateAssertions([...JSON.parse(assertions), test]);
+  const files = [
+    [path, before, trace.after], [assertionPath, assertions, JSON.stringify(cases, null, 2) + '\n'],
+    [docPath, doc, doc.trimEnd() + '\n\n- 文件工具 · ' + test.title + '。\n'],
+  ];
+  try {
+    files.forEach(([name, , after]) => writeFileSync(name, after));
+  } catch (error) {
+    files.forEach(([name, original, after]) => {
+      if (readFileSync(name, 'utf8') === after) writeFileSync(name, original);
+    });
+    throw error;
+  }
+  record(feedback ? 'repair' : 'develop', 'passed', 'Qoder 修改文件工具并通过回归', test.id);
+  return { ...preview(), calls: trace.calls, evidence: trace.evidence };
+}
 
 function operator(data, remote = false) {
   const repo = getRepo();
@@ -201,6 +265,9 @@ export async function runOperator(data, commands) {
   switch (data.action) {
     case 'preview': return preview();
     case 'develop-example': return developExample('us-dot', commands.verify);
+    case 'develop-file':
+      if (process.env.SDLC_AI !== '1') throw new Error('请先启用 Qoder CLI。');
+      return developFile(false, preview);
     case 'save-assertions':
       writeFileSync(join(repoRoot, specs), JSON.stringify(validateAssertions(data.cases), null, 2) + '\n');
       return build();
@@ -223,7 +290,9 @@ export async function runOperator(data, commands) {
     case 'repair-issue': {
       const issue = load('issues.json')?.items.find((item) => item.number === data.number);
       if (!issue?.repair) throw new Error('请选择支持自动复现的展台 Issue。');
-      return { ...await developExample(issue.repair, commands.verify), issue: issue.number };
+      if (process.env.SDLC_AI !== '1') throw new Error('请先启用 Qoder CLI。');
+      const fix = issue.repair === 'file-crlf' ? developFile(true, preview) : await developExample(issue.repair, commands.verify);
+      return { ...fix, issue: issue.number };
     }
     default: throw new Error('未知展台操作。');
   }

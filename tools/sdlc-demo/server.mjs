@@ -5,8 +5,9 @@ import { fileURLToPath } from 'node:url';
 import { check, publish, runAction, stageDocsGate, sync, verify } from './cli.mjs';
 import { command, getState, kitRoot, load, stateDir } from './runtime.mjs';
 import { artifactBytes } from './delivery.mjs';
-import { feedbackSamples } from './assistant.mjs';
-import { operatorActions, runOperator } from './operator.mjs';
+import { feedbackSamples, useQoderFiles } from './assistant.mjs';
+import { operatorActions, reproduceFileFeedback, runOperator } from './operator.mjs';
+import { samplePath, sampleText } from './src/file-tools.mjs';
 
 const artifacts = new Set(['tests.json', 'reproduction.json', 'review.json', 'ai-review.json', 'CHANGELOG.md', 'SUMMARY.md', 'unit-tests.txt', 'build.json', 'package-tests.json', 'release.json']);
 const pages = new Map([
@@ -14,8 +15,8 @@ const pages = new Map([
   ['/exhibit.css', ['exhibit.css', 'text/css']], ['/exhibit.mjs', ['exhibit.mjs', 'text/javascript']],
   ['/sdlc-hero.png', ['sdlc-hero.png', 'image/png']],
 ]);
-const aiActions = ['ai-notes', 'feedback', 'repair'];
-const actions = new Set(['verify', 'reproduce', 'docs', 'sync', 'review', 'build', 'test-package', 'release-local', 'run-release', ...aiActions]);
+const aiActions = ['ai-notes', 'feedback', 'repair', 'file-agent'];
+const actions = new Set(['verify', 'reproduce', 'docs', 'sync', 'review', 'build', 'test-package', 'release-local', 'run-release', 'reproduce-file-feedback', ...aiActions]);
 export function createDemoServer() {
   let busy = false;
   return createServer(async (req, res) => {
@@ -72,13 +73,22 @@ export function createDemoServer() {
           return json(run.code === 0 ? 200 : 400, JSON.parse(run.stdout));
         }
         const operatorRequest = operatorActions.has(data?.action);
+        if (data?.action === 'file-agent' && req.headers.origin !== `http://${host}`) return json(403, { error: '请从本机展台页面发起此操作。' });
         if (!actions.has(data?.action) && !operatorRequest) return json(400, { error: '不支持此操作。' });
         if (operatorRequest && req.headers.origin !== `http://${host}`) return json(403, { error: '请从本机展台页面发起操作。' });
         if (aiActions.includes(data.action) && process.env.SDLC_AI !== '1') return json(403, { error: '请用 SDLC_AI=1 启动展台以调用登录后的 Qoder CLI。' });
         if (busy) return json(409, { error: '已有证据任务执行中，请稍后再试。' });
         busy = true;
         try {
-          const result = operatorRequest ? await runOperator(data, { check, publish, stageDocsGate, sync, verify }) : await runAction(data.action);
+          let result;
+          if (operatorRequest) result = await runOperator(data, { check, publish, stageDocsGate, sync, verify });
+          else if (data.action === 'file-agent') {
+            const prompt = typeof data.prompt === 'string' ? data.prompt.trim() : '';
+            if (!prompt || prompt.length > 400) throw new Error('请输入 1 至 400 字的样例编辑指令。');
+            result = useQoderFiles(samplePath, sampleText,
+              '只用 sdlc_files MCP 工具。先 read release-notes.md，再使用 edit 应用用户指令，简述结果。任务：' + prompt);
+          } else if (data.action === 'reproduce-file-feedback') result = reproduceFileFeedback();
+          else result = await runAction(data.action);
           return json(200, { ok: true, message: data.action === 'reproduce' ? '历史版本真实失败已记录，当前实现未修改。' : '操作完成，请查看对应证据。', result });
         } finally { busy = false; }
       }

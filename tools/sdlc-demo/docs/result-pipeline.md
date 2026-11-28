@@ -1,5 +1,9 @@
 # Result pipeline demo
 
+## File tools
+
+产品包同时提供 `file-runner.mjs`。它在隔离样例中读取 `release-notes.md`，并将唯一匹配的原文替换为指定文本。零匹配返回 `not-found`，多匹配返回 `ambiguous`，两种情况下均保留原文。包内文件断言可用 `fixture`、`operation` 和 `asserts` 编辑。
+
 This is a **scoped demo adapter**, not integrated into OpenClaw production tool execution and not universal DLP. It uses only Node builtins and ESM; no installation is needed. Fixture identifiers, example.invalid emails, phone examples, and fake tokens are all synthetic exhibition inputs, not contact information or usable credentials.
 
 ## Contract

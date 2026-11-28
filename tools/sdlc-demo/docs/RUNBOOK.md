@@ -137,3 +137,11 @@ Qoder 项目 hooks 可能需要操作者首次信任确认。检查 `/hooks` 或
 本次 Bash 的实际 Node 为 24.15.0，满足演示适配器 Node 22+，但不满足 OpenClaw 根项目的 Node 24.16.0+（24 系列）要求。未安装全仓依赖，未执行 `pnpm check:workflows` 或 OpenClaw 全量构建。
 
 远端 PR/Actions、GitHub 分支保护、真实 Gateway 接入未执行时，必须在交付时列为待验证，不写成已经完成。
+## 文件工具演练
+
+会场 Windows 只需要 Node.js 22+、Git（含 `tar`）、登录后的 `gh` 和 Qoder CLI。提前在会场电脑准备 `sdlc/exhibit-base` 的浅克隆和稀疏检出，包含 `tools/sdlc-demo`、`.qoder` 与 `.github`，再创建一个干净的 `demo/audience-*` 工作树。展台和产物使用 Node 内置模块。
+
+1. 在「研发与打包」运行文件编辑 Agent。Qoder CLI 通过本地 MCP 对合成 `release-notes.md` 调用 `read` 和 `edit`，页面展示真实调用和前后内容。
+2. 点击「让 Qoder 开发无变化不写入」。审阅 `src/file-tools.mjs`、产品说明和断言的差异后确认提交，再打包。`test-package` 从归档运行原有脱敏用例和文件断言。
+3. 验收通过后让 Qoder 生成 Changelog，人工编辑确认。发布后的包可分别运行结果脱敏和文件编辑 CLI。
+4. 在「反馈」复现 Windows CRLF。准备、拉取并打标 GitHub Issues，选中文件工具 CRLF 问题后点击修复。Qoder 修改实现并新增回归断言，展台返回研发页面等待下一次确认。
