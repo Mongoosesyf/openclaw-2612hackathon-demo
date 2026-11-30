@@ -16,7 +16,9 @@ export function runFileTool(directory, operation, allowedPath = samplePath) {
   const start = before.indexOf(oldText);
   if (start < 0) return { status: 'not-found', path: allowedPath, content: before };
   if (before.indexOf(oldText, start + 1) >= 0) return { status: 'ambiguous', path: allowedPath, content: before };
-  const replacement = newText;
+  if (newText === oldText) return { status: 'unchanged', path: allowedPath, content: before };
+  const eol = before.includes('\r\n') ? '\r\n' : '\n';
+  const replacement = eol === '\r\n' ? newText.replace(/\r\n|\r|\n/g, '\r\n') : newText;
   const content = before.slice(0, start) + replacement + before.slice(start + oldText.length);
   writeFileSync(path, content);
   return { status: 'edited', path: allowedPath, content };
