@@ -1,40 +1,57 @@
 # OpenClaw SDLC 展台
 
-这个分支包含 Windows 本机演示用的展台、轻量工具子包和测试。研发、Git 提交、打包、验收、发布和反馈串成一套可操作的流程。场景使用本地模板、固定回归与人工输入。样例数据均为合成数据。
+浏览器提供命令、验收规约和产物预览。参会者在独立 Qoder CLI 终端里对 OpenClaw 的展台工具子集开发。被测产物是一个包含文件工具、结果处理器和验收规约的 `.tgz`。
 
-## Windows 启动
+## 新电脑启动展台和观众工作区
 
-需要 Node.js 22+、Git 和系统可用的 `tar`。只克隆此分支即可，运行无需安装 npm 依赖。
+Windows 安装 Git for Windows 和 Node.js 22+，确认系统可以运行 `tar`。观众操作使用 Qoder CLI。GitHub 写操作需要 GitHub CLI（`gh`）及仓库写权限。
 
-```powershell
-git clone --depth 1 --single-branch --branch sdlc/exhibit-public https://github.com/Mongoosesyf/openclaw-2612hackathon-demo.git openclaw-exhibit
-cd openclaw-exhibit
-node tools/sdlc-demo/server.mjs
+### 1. 在同一个父目录浅克隆两次
+
+打开 **Git Bash**，进入打算存放展台的父目录，再执行：
+
+```bash
+repo=https://github.com/Mongoosesyf/openclaw-2612hackathon-demo.git
+
+git clone --depth 1 --single-branch --branch sdlc/exhibit-public "$repo" openclaw-exhibit-public
+git clone --depth 1 --single-branch --branch sdlc/exhibit-public "$repo" openclaw-workshop
 ```
 
-打开 [本机展台](http://127.0.0.1:4182/)。该服务只监听本机，可在会场电脑的浏览器或投屏中展示。使用 `$env:SDLC_PORT='4183'` 可以换端口。
+两份浅克隆来自同一个展台分支。 `openclaw-exhibit-public` 提供网页和本机服务，`openclaw-workshop` 用于观众建分支、开发、打包和测试。
 
-## 协作和真实 GitHub 操作
+### 2. 启动 4182 展台
 
-用自己的账号登录 GitHub CLI。点击网页中的推送、创建 PR 或 GitHub 预发布需要目标仓库的写权限，每次写入均在页面上确认。普通本机演示可以直接使用打包、测试和本机发布。
+在刚才的 **Git Bash** 窗口执行：
 
-```powershell
-gh auth login --hostname github.com
-git config user.name "你的名字"
-git config user.email "你的 GitHub 邮箱或 noreply 邮箱"
-git switch -c demo/audience-public-stage
-$env:SDLC_OPERATOR='1'
-node tools/sdlc-demo/server.mjs
+```bash
+cd openclaw-exhibit-public
+SDLC_WORKSPACE=../openclaw-workshop node tools/sdlc-demo/server.mjs
 ```
 
-协作开发从 `sdlc/exhibit-public` 建分支。PR 的目标也选 `sdlc/exhibit-public`。分支有独立历史，适合维护公开展台。当前公开版的文件与主展台版本分别迭代。
+保持这个窗口运行，打开 [本机 SDLC 展台](http://127.0.0.1:4182/#development)。网页会从观众工作区读取 Git 状态和 `.sdlc-demo/` 里的产物。
 
-## 可运行产物与校验
+### 3. 在另一个终端启动 Qoder CLI
 
-```powershell
-node tools/sdlc-demo/cli.mjs check
-node tools/sdlc-demo/cli.mjs build
-node tools/sdlc-demo/cli.mjs test-package
+另开一个 **Git Bash** 窗口，从同一父目录执行：
+
+```bash
+cd openclaw-workshop
+export QODER_ENV=prod
+qodercli
 ```
 
-包内的 `file-runner.mjs` 和 `process-runner.mjs` 分别运行文件读取编辑和结果脱敏。测试从解包后的归档运行。GitHub 预发布使用通过对应 PR 提交验收的包，并核对 SHA-256。构建与测试证据落在本机的 `.sdlc-demo/`。
+Qoder 使用本机登录或终端里的 `QODER_PERSONAL_ACCESS_TOKEN`。如果需要临时输入 PAT，在同一 Git Bash 窗口先运行下面两行，再运行 `qodercli`。输入内容会隐藏。
+
+```bash
+read -rs -p "Qoder PAT: " QODER_PERSONAL_ACCESS_TOKEN
+export QODER_PERSONAL_ACCESS_TOKEN
+```
+
+## 现场流程
+
+1. 从 `sdlc/exhibit-public` 建立 `demo/audience-public-*` 分支。用独立终端开发并审阅 Git diff，推送后向 `sdlc/exhibit-public` 提 PR。
+2. 运行 `node tools/sdlc-demo/cli.mjs build` 和 `node tools/sdlc-demo/cli.mjs test-package`。刷新网页读取归档和逐条验收结果。
+3. 用 Qoder 生成 `.sdlc-demo/AI-CHANGELOG.md`，在页面加载、审阅和保存，然后下载本机版。授权操作者可用通过 Actions 的同一提交归档创建 GitHub 预发布，从 Releases 的 Assets 下载。
+4. 读取真实 GitHub Issues，选择一条复制修复提示词，回到独立终端做复现和回归。
+
+需要在页面确认 GitHub 预发布时，先用 `gh auth login --hostname github.com` 登录有仓库写权限的账号。在展台目录用 `SDLC_OPERATOR=1 SDLC_WORKSPACE=../openclaw-workshop node tools/sdlc-demo/server.mjs` 启动，再同步当前观众分支的 PR 检查并确认预发布。服务监听 `127.0.0.1`，默认端口 `4182`。

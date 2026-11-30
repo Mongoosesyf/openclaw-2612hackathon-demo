@@ -3,7 +3,8 @@ import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } f
 import { join, relative } from 'node:path';
 import { tmpdir } from 'node:os';
 import { build, checkToolAssertion, runFileSample, validateAssertions } from './delivery.mjs';
-import { command, contentHash, exhibitBase, getRepo, gh, git, isAudience, kitRoot, load, record, repository, requireGithubWrite, repoRoot, reportStamp, save, stateDir } from './runtime.mjs';
+import { saveReleaseNotes } from './scenarios.mjs';
+import { command, contentHash, exhibitBase, getRepo, gh, githubCli, git, isAudience, kitRoot, load, record, repository, requireGithubWrite, repoRoot, reportStamp, save, stateDir } from './runtime.mjs';
 
 const source = 'tools/sdlc-demo/src/result-pipeline.mjs';
 const docs = 'tools/sdlc-demo/docs/result-pipeline.md';
@@ -215,7 +216,7 @@ function publishRelease(data, sync) {
     const tag = 'sdlc-exhibit-public-' + repo.branch.slice('demo/audience-public-'.length) + '-' + repo.head.slice(0, 10);
     const notes = join(temporary, 'release-notes.md');
     writeFileSync(notes, draft.text + '\n\n---\n\nGit SHA: ' + repo.head + '\n\nSHA-256: ' + artifact.digest + '\n\nActions: ' + run.url + '\n');
-    const result = command(process.env.SDLC_GH_BIN || 'gh', [
+    const result = command(githubCli(), [
       'api', `repos/${repository}/releases/tags/${tag}`,
       '--jq', '{url: .html_url, prerelease, target_commitish, assets: [.assets[] | {name, digest}]}',
     ], { cwd: repoRoot });
@@ -260,12 +261,7 @@ export async function runOperator(data, commands) {
       operator(data, true);
       await commitLocal(data, commands);
       return commands.publish(true);
-    case 'save-notes': {
-      if (typeof data.text !== 'string' || !data.text.trim() || data.text.length > 7000) throw new Error('请输入 1 到 7000 字符的 Changelog。');
-      const report = { ...reportStamp(), branch: getRepo().branch, text: data.text.trim() };
-      save('operator-notes.json', report);
-      return report;
-    }
+    case 'save-notes': return saveReleaseNotes(data.text);
     case 'github-release': return publishRelease(data, commands.sync);
     case 'seed-issues': {
       operator(data, true);

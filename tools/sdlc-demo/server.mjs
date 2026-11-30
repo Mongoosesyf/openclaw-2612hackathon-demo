@@ -3,19 +3,45 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { check, openExhibitPr, publish, pushExhibitHead, runAction, stageDocsGate, sync, verify } from './cli.mjs';
-import { command, getState, kitRoot, load, stateDir } from './runtime.mjs';
+import { command, getRepo, getState, kitRoot, load, repository, stateDir } from './runtime.mjs';
 import { artifactBytes, runFileSample } from './delivery.mjs';
-import { feedbackSamples } from './scenarios.mjs';
+import { feedbackSamples, saveReleaseNotes } from './scenarios.mjs';
 import { operatorActions, reproduceFileFeedback, runOperator } from './operator.mjs';
 import { samplePath, sampleText } from './src/file-tools.mjs';
 
-const artifacts = new Set(['tests.json', 'reproduction.json', 'review.json', 'commit-review.json', 'CHANGELOG.md', 'SUMMARY.md', 'unit-tests.txt', 'build.json', 'package-tests.json', 'release.json']);
+const publicDir = fileURLToPath(new URL('./public/', import.meta.url));
+const artifacts = new Set(['tests.json', 'reproduction.json', 'review.json', 'commit-review.json', 'CHANGELOG.md', 'AI-CHANGELOG.md', 'SUMMARY.md', 'unit-tests.txt', 'build.json', 'package-tests.json', 'release.json']);
 const pages = new Map([
   ['/', ['exhibit.html', 'text/html']],
   ['/exhibit.css', ['exhibit.css', 'text/css']], ['/exhibit.mjs', ['exhibit.mjs', 'text/javascript']],
   ['/sdlc-hero.png', ['sdlc-hero.png', 'image/png']],
 ]);
 const actions = new Set(['verify', 'reproduce', 'docs', 'sync', 'review', 'build', 'test-package', 'release-local', 'run-release', 'reproduce-file-feedback', 'draft-notes', 'feedback', 'file-preview']);
+
+async function publicIssues() {
+  const headers = { 'User-Agent': 'openclaw-sdlc-exhibit' };
+  const response = await fetch(`https://api.github.com/repos/${repository}/issues?state=open&per_page=30`, {
+    headers: { ...headers, Accept: 'application/vnd.github+json' },
+    signal: AbortSignal.timeout(8000),
+  });
+  if (response.ok) {
+    return (await response.json()).filter((item) => !item.pull_request)
+      .map(({ number, title }) => ({ number, title }));
+  }
+  if ([403, 429].includes(response.status)) {
+    // The unauthenticated REST quota is shared by the booth network. Use the same public issue list as the link.
+    const page = await fetch(`https://github.com/${repository}/issues`, { headers, signal: AbortSignal.timeout(8000) });
+    if (page.ok) {
+      const html = await page.text();
+      const data = /<script[^>]*data-target="react-app\.embeddedData"[^>]*>([\s\S]*?)<\/script>/.exec(html)?.[1];
+      const results = data && JSON.parse(data)?.payload?.issuesIndexContentRoute?.results;
+      if (Array.isArray(results)) return results.flatMap(({ issue }) =>
+        Number.isSafeInteger(issue?.number) && typeof issue.title === 'string' ? [{ number: issue.number, title: issue.title }] : []);
+    }
+  }
+  throw new Error('暂时无法读取 GitHub Issues，请直接打开 GitHub 查看。');
+}
+
 export function createDemoServer() {
   let busy = false;
   return createServer(async (req, res) => {
@@ -29,12 +55,13 @@ export function createDemoServer() {
     try {
       if (req.method === 'GET' && pages.has(url.pathname)) {
         const [file, type] = pages.get(url.pathname);
-        const body = readFileSync(join(kitRoot, 'public', file));
+        const body = readFileSync(join(publicDir, file));
         res.writeHead(200, { 'Content-Type': type.startsWith('text/') ? `${type}; charset=utf-8` : type });
         return res.end(body);
       }
       if (req.method === 'GET' && url.pathname === '/api/state') return json(200, getState());
       if (req.method === 'GET' && url.pathname === '/api/feedback') return json(200, feedbackSamples);
+      if (req.method === 'GET' && url.pathname === '/api/issues') return json(200, await publicIssues());
       if (req.method === 'GET' && url.pathname === '/api/assertions') return json(200, JSON.parse(readFileSync(join(kitRoot, 'acceptance.json'), 'utf8')));
       if (req.method === 'GET' && url.pathname === '/api/sample') return json(200, JSON.parse(readFileSync(join(kitRoot, 'fixtures', 'results.json'), 'utf8')));
       if (req.method === 'GET' && url.pathname === '/api/artifact') {
@@ -71,6 +98,7 @@ export function createDemoServer() {
           if (!run.stdout.trim()) return json(500, { error: '处理执行器未返回结果，请检查当前模块语法。' });
           return json(run.code === 0 ? 200 : 400, JSON.parse(run.stdout));
         }
+        const localNotes = data?.action === 'save-notes' && data.head !== undefined;
         const operatorRequest = operatorActions.has(data?.action);
         if (!actions.has(data?.action) && !operatorRequest) return json(400, { error: '不支持此操作。' });
         if (operatorRequest && req.headers.origin !== `http://${host}`) return json(403, { error: '请从本机展台页面发起操作。' });
@@ -78,7 +106,11 @@ export function createDemoServer() {
         busy = true;
         try {
           let result;
-          if (operatorRequest) result = await runOperator(data, { check, openExhibitPr, publish, pushExhibitHead, stageDocsGate, sync, verify });
+          if (localNotes) {
+            const repo = getRepo();
+            if (!repo.head || data.head !== repo.head || data.branch !== repo.branch) throw new Error('工作区版本已变化，刷新后再审阅。');
+            result = saveReleaseNotes(data.text);
+          } else if (operatorRequest) result = await runOperator(data, { check, openExhibitPr, publish, pushExhibitHead, stageDocsGate, sync, verify });
           else if (data.action === 'file-preview') {
             const read = runFileSample(kitRoot, { fixture: sampleText, operation: { tool: 'read', path: samplePath } });
             const edit = runFileSample();

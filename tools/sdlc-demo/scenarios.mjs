@@ -44,3 +44,10 @@ export function draftNotes() {
   record('docs', 'passed', '基于版本和测试证据生成 Changelog 草稿');
   return report;
 }
+
+export function saveReleaseNotes(text) {
+  if (typeof text !== 'string' || !text.trim() || text.length > 7000) throw new Error('请输入 1 到 7000 字符的 Changelog。');
+  const report = { ...reportStamp(), branch: getRepo().branch, text: text.trim() };
+  save('operator-notes.json', report);
+  return report;
+}

@@ -1,7 +1,7 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { command, contentHash, exhibitBase, getRepo, gh, git, requireGithubWrite, isAudience, kitRoot, load, pushAudience, record, repository, repoRoot, reportStamp, requireGit, save, stateDir, trackedInputs } from './runtime.mjs';
+import { command, contentHash, exhibitBase, getRepo, gh, githubCli, git, requireGithubWrite, isAudience, kitRoot, load, pushAudience, record, repository, repoRoot, reportStamp, requireGit, save, stateDir, trackedInputs } from './runtime.mjs';
 import { build, releaseLocal, runRelease, testPackage } from './delivery.mjs';
 import { draftNotes, feedback } from './scenarios.mjs';
 
@@ -191,7 +191,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     if (action === 'check') result = await check();
     else if (action === 'publish') result = await publish(arg === '--confirm');
     else if (action === 'stamp') result = reportStamp();
-    else if (action === 'doctor') result = { node: process.version, repo: getRepo(), kitRoot, repoRoot, gh: command(process.env.SDLC_GH_BIN || 'gh', ['--version']).code === 0, stateDir };
+    else if (action === 'doctor') result = { node: process.version, repo: getRepo(), kitRoot, repoRoot, gh: command(githubCli(), ['--version']).code === 0, stateDir };
     else result = await runAction(action);
     console.log(JSON.stringify(result ?? { ok: true }, null, 2));
     if (['verify', 'test-package'].includes(action) && result.failed) process.exitCode = 1;

@@ -4,7 +4,9 @@ import { spawnSync } from 'node:child_process';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-export const kitRoot = realpathSync.native(dirname(fileURLToPath(import.meta.url)));
+export const kitRoot = realpathSync.native(process.env.SDLC_WORKSPACE
+  ? resolve(process.env.SDLC_WORKSPACE, 'tools', 'sdlc-demo')
+  : dirname(fileURLToPath(import.meta.url)));
 export const repository = 'Mongoosesyf/openclaw-2612hackathon-demo';
 export const exhibitBase = 'sdlc/exhibit-public';
 export function command(bin, args, options = {}) {
@@ -25,11 +27,22 @@ export function isAudience(repo) {
   return /^demo\/audience-public-[a-z0-9-]+$/.test(repo.branch) &&
     /^(?:https:\/\/github\.com\/|git@github\.com:)Mongoosesyf\/openclaw-2612hackathon-demo(?:\.git)?\/?$/i.test(repo.remote ?? '');
 }
+export function githubCli() {
+  if (process.env.SDLC_GH_BIN) return process.env.SDLC_GH_BIN;
+  if (process.platform === 'win32') {
+    const programFiles = process.env.ProgramW6432 || process.env.ProgramFiles;
+    if (programFiles) {
+      const installed = join(programFiles, 'GitHub CLI', 'gh.exe');
+      if (existsSync(installed)) return installed;
+    }
+  }
+  return 'gh';
+}
 export function pushAudience(branch, head) {
   const targets = git(['remote', 'get-url', '--push', '--all', 'origin']);
   const urls = targets.stdout.trim().split(/\r?\n/);
   if (targets.code || urls.length !== 1 || !isAudience({ branch, remote: urls[0] })) throw new Error('推送地址必须是唯一的指定展台 GitHub 仓库。');
-  const cli = process.env.SDLC_GH_BIN || 'gh';
+  const cli = githubCli();
   const helper = "!" + "'" + cli.replaceAll('\\', '/').replaceAll("'", "'\\''") + "' auth git-credential";
   return git(['-c', 'credential.helper=', '-c', 'credential.https://github.com.helper=' + helper, 'push', urls[0], head + ':refs/heads/' + branch]);
 }
@@ -85,7 +98,7 @@ export function getState() {
   }
   const fresh = (report) => report ? { ...report, stale: report.hash !== currentHash || report.head !== repo.head || Boolean(report.branch && report.branch !== repo.branch) } : null;
   return {
-    repo, events, operatorEnabled: process.env.SDLC_OPERATOR === '1' && isAudience(repo), spec: (() => {
+    repo, workspace: repoRoot, events, ciSyncEnabled: isAudience(repo), operatorEnabled: process.env.SDLC_OPERATOR === '1' && isAudience(repo), spec: (() => {
       const spec = JSON.parse(readFileSync(join(kitRoot, 'specs.json'), 'utf8'));
       return { ...spec, asserts: spec.specs.map((entry) => ({ id: entry.testId, title: entry.spec.split('\n')[0].replace(/^Feature: /, ''), asserts: entry.spec.split('\n').slice(1).map((line) => line.replace(/^Asserts: /, '')) })) };
     })(),
@@ -104,7 +117,8 @@ export function reportStamp() {
   return { head: getRepo().head, hash: contentHash(), time: new Date().toISOString() };
 }
 export function gh(args) {
-  const result = command(process.env.SDLC_GH_BIN || 'gh', args, { cwd: repoRoot ?? kitRoot, timeout: 300000 });
+  const result = command(githubCli(), args, { cwd: repoRoot ?? kitRoot, timeout: 300000 });
+  if (result.code !== 0 && /\bENOENT\b/.test(result.stderr)) throw new Error('找不到 GitHub CLI。请安装 gh，或设置 SDLC_GH_BIN 后重启展台。');
   if (result.code !== 0) throw new Error(result.stderr.trim() || 'GitHub CLI 操作失败；请安装 gh 并执行 gh auth login。');
   return result.stdout.trim();
 }
