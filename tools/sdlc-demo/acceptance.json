@@ -81,5 +81,55 @@
         "equals": "Agent: pending\nAgent: pending\n"
       }
     ]
+  },
+  {
+    "id": "FILE-EDIT-NO-CHANGE",
+    "title": "原文与替换内容相同且唯一匹配时返回 unchanged 并保留原文",
+    "fixture": "Agent: pending\nRedaction: verified\n",
+    "operation": {
+      "tool": "edit",
+      "path": "release-notes.md",
+      "oldText": "Agent: pending",
+      "newText": "Agent: pending"
+    },
+    "asserts": [
+      {
+        "path": [
+          "status"
+        ],
+        "equals": "unchanged"
+      },
+      {
+        "path": [
+          "content"
+        ],
+        "equals": "Agent: pending\nRedaction: verified\n"
+      }
+    ]
+  },
+  {
+    "id": "FILE-EDIT-CRLF",
+    "title": "CRLF 文档插入多行时保持 CRLF 换行",
+    "fixture": "Agent: pending\r\nRedaction: verified\r\n",
+    "operation": {
+      "tool": "edit",
+      "path": "release-notes.md",
+      "oldText": "Agent: pending",
+      "newText": "Agent: pending\nSecond: added"
+    },
+    "asserts": [
+      {
+        "path": [
+          "status"
+        ],
+        "equals": "edited"
+      },
+      {
+        "path": [
+          "content"
+        ],
+        "equals": "Agent: pending\r\nSecond: added\r\nRedaction: verified\r\n"
+      }
+    ]
   }
 ]
