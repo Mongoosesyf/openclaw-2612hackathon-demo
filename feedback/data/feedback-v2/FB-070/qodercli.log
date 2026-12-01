@@ -1,0 +1,7 @@
+L1 [2026-11-20T03:36:27.000Z] INFO conversation turn.open messages=3
+L2 [2026-11-20T03:36:27.409Z] DEBUG stream frame.read index=6 type=text
+L3 [2026-11-20T03:36:27.601Z] INFO lifecycle suspend
+L4 [2026-11-20T03:36:56.544Z] INFO lifecycle resume
+L5 [2026-11-20T03:36:56.571Z] INFO transport connection.open resume_index=6
+L6 [2026-11-20T03:36:56.621Z] INFO history header.read messages=4
+L7 [2026-11-20T03:36:56.642Z] DEBUG tty footer.draw pending=true

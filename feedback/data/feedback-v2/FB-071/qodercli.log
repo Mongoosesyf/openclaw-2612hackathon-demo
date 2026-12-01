@@ -1,0 +1,7 @@
+L1 [2026-11-20T03:38:30.000Z] DEBUG tty viewport.draw cols=119 rows=36
+L2 [2026-11-20T03:38:30.025Z] DEBUG stream frame.read index=6 type=text
+L3 [2026-11-20T03:38:30.044Z] DEBUG tty buffer.flush chars=51
+L4 [2026-11-20T03:38:30.064Z] INFO tty resize cols=78 rows=44
+L5 [2026-11-20T03:38:30.079Z] DEBUG tty buffer.reflow lines_before=29 lines_after=31
+L6 [2026-11-20T03:38:30.117Z] DEBUG stream frame.read index=7 type=text
+L7 [2026-11-20T03:38:30.166Z] DEBUG tty viewport.draw visible_lines=27

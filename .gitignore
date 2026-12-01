@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.lab/
+.local-data/
+.verification/
+.env
+.env.*
+.npmrc
+*.pem
+*.key
+*.log
+!feedback/data/feedback-v2/**/qodercli.log
+.DS_Store
+Thumbs.db

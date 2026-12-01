@@ -1,0 +1,7 @@
+L1 [2026-11-20T01:47:48.000Z] DEBUG tty palette.read fg=#ededed bg=#202020
+L2 [2026-11-20T01:47:48.058Z] INFO tty signal.read name=appearance_changed
+L3 [2026-11-20T01:47:48.063Z] INFO tty theme.apply appearance=light
+L4 [2026-11-20T01:47:48.070Z] DEBUG tty palette.read fg=#ededed bg=#fbfbfb
+L5 [2026-11-20T01:47:48.080Z] DEBUG tty buffer.invalidate rows=39
+L6 [2026-11-20T01:47:48.087Z] INFO tty frame.draw rows=39
+L7 [2026-11-20T01:47:48.124Z] DEBUG tty prompt.draw mode=input

@@ -1,0 +1,7 @@
+L1 [2026-11-20T04:25:39.000Z] INFO transport response.headers status=200 content_type=text/event-stream
+L2 [2026-11-20T04:25:39.114Z] DEBUG stream frame.read index=5 type=text
+L3 [2026-11-20T04:25:39.238Z] DEBUG tty buffer.flush chars=147
+L4 [2026-11-20T04:25:39.283Z] DEBUG stream frame.read index=8 type=done
+L5 [2026-11-20T04:25:39.295Z] INFO conversation turn.persist messages=8
+L6 [2026-11-20T04:25:39.316Z] DEBUG tty footer.draw pending=true
+L7 [2026-11-20T04:25:39.702Z] DEBUG tty cursor.update visible=false

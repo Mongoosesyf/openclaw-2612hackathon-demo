@@ -1,0 +1,7 @@
+L1 [2026-11-20T01:29:21.000Z] INFO history list.read count=6
+L2 [2026-11-20T01:29:21.021Z] DEBUG tty list.draw rows=6
+L3 [2026-11-20T01:29:21.219Z] INFO history session.select row=2
+L4 [2026-11-20T01:29:21.224Z] DEBUG history header.read records=12
+L5 [2026-11-20T01:29:21.232Z] DEBUG history page.read start=12 limit=50 records=0
+L6 [2026-11-20T01:29:21.247Z] INFO tty transcript.draw messages=0
+L7 [2026-11-20T01:29:21.249Z] INFO tty prompt.draw mode=input

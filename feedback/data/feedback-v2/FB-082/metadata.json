@@ -1,0 +1,9 @@
+{
+  "product": "Qoder CLI",
+  "workspaceKind": "local",
+  "platform": "macOS x64",
+  "runtime": "qodercli 1.1.80",
+  "shell": "zsh",
+  "terminal": "iTerm2",
+  "model": "efficient"
+}

@@ -1,0 +1,7 @@
+L1 [2026-11-20T03:18:00.000Z] INFO workspace scan.start cwd=./example-a
+L2 [2026-11-20T03:18:00.017Z] DEBUG tty cwd.draw cwd=./example-a
+L3 [2026-11-20T03:18:00.632Z] INFO workspace cwd.set cwd=./example-b
+L4 [2026-11-20T03:18:00.642Z] INFO workspace scan.start cwd=./example-b
+L5 [2026-11-20T03:18:00.673Z] DEBUG tty cwd.draw cwd=./example-b
+L6 [2026-11-20T03:18:00.760Z] INFO workspace scan.end cwd=./example-a files=42
+L7 [2026-11-20T03:18:00.779Z] INFO tty file_list.draw cwd=./example-a rows=42

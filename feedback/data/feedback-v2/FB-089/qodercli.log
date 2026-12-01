@@ -1,0 +1,7 @@
+L1 [2026-11-20T04:15:24.000Z] DEBUG tty paste.read mime=text/uri-list items=1
+L2 [2026-11-20T04:15:24.048Z] INFO attachment add.start count=1
+L3 [2026-11-20T04:15:24.052Z] DEBUG fs file.stat size_bytes=25384192
+L4 [2026-11-20T04:15:24.056Z] WARN attachment add.end accepted=0 max_bytes=20971520
+L5 [2026-11-20T04:15:24.061Z] DEBUG tty notification.queue level=warn
+L6 [2026-11-20T04:15:24.079Z] DEBUG tty footer.draw attachments=0
+L7 [2026-11-20T04:15:24.085Z] DEBUG tty notification.queue_size value=1

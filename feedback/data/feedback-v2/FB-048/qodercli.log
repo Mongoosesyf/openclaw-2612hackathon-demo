@@ -1,0 +1,7 @@
+L1 [2026-11-20T02:51:21.000Z] INFO history export.open format=markdown
+L2 [2026-11-20T02:51:21.034Z] DEBUG history transcript.read messages=8 line_count=31
+L3 [2026-11-20T02:51:21.058Z] DEBUG history export.render bytes=651 line_count=1
+L4 [2026-11-20T02:51:21.087Z] INFO fs file.open mode=write path=./conversation.md
+L5 [2026-11-20T02:51:21.092Z] INFO fs file.write bytes=651
+L6 [2026-11-20T02:51:21.104Z] INFO fs file.close
+L7 [2026-11-20T02:51:21.115Z] INFO tty notification.draw level=info

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="本机运行的 Qoder 断言测试与合成演示反馈批量打标展台">
+  <link rel="icon" href="data:,">
+  <title>Qoder 本地体验展台</title>
+  <style>
+    *{box-sizing:border-box}body{margin:0;background:#07120f;color:#e7eeea;font-family:Inter,"Microsoft YaHei",sans-serif;background-image:radial-gradient(ellipse at 50% 0,#203b2d66,transparent 70%)}
+    main{width:min(1680px,94vw);margin:16px auto;height:calc(100dvh - 32px);border:1px solid #344638;border-radius:14px;overflow:hidden;box-shadow:0 22px 70px #0008;display:flex;flex-direction:column;background:#fff}
+    header{background:#192b24;min-height:56px;display:flex;align-items:center;justify-content:space-between;padding:10px 18px;gap:12px}h1{font-size:18px;margin:0;font-weight:700}button,a{font:inherit}button{color:#e7eeea;background:#263d32;border:1px solid #4c7060;border-radius:8px;padding:7px 14px;cursor:pointer;font-size:14px;font-weight:600}button:focus-visible,a:focus-visible{outline:3px solid #93d6ba;outline-offset:3px}
+    iframe{border:0;display:block;flex:1;width:100%;min-height:0;background:#fafaff}.home{display:grid;place-content:center;gap:20px;padding:28px;color:#1b2520;flex:1;background:linear-gradient(120deg,#f5f5ff,#fff)}.home h2{font-size:34px;margin:0}.home p{color:#5b6862;line-height:1.7;max-width:640px;margin:0}.choices{display:flex;gap:16px;flex-wrap:wrap}.choices a{background:#fff;border:1px solid #d9ddeb;border-radius:12px;padding:24px;color:#5144a1;text-decoration:none;font-size:22px;font-weight:700;box-shadow:0 4px 18px #25205008}[hidden]{display:none!important}
+    @media(max-width:600px){main{width:100%;margin:0;height:100dvh;border-radius:0}header{padding:10px 12px}h1{font-size:16px}.home h2{font-size:26px}.choices{flex-direction:column}}
+  </style>
+</head>
+<body>
+  <main>
+    <header><h1 id="title">Qoder 本地体验展台</h1><button id="back" type="button" hidden>返回馆内 ×</button></header>
+    <section id="home" class="home">
+      <h2>Qoder 本地体验展台</h2>
+      <p>页面、测试规约和 100 条合成演示反馈均在本机运行，无需服务器 IP 白名单。AI 执行使用本机 Qoder CLI，请先在这台电脑执行 <code>qodercli login</code> 完成登录，并保持模型网络可用。</p>
+      <nav class="choices" aria-label="体验展台"><a href="#hall=testing">体验断言测试 →</a><a href="#hall=monitor">体验反馈批量打标 →</a></nav>
+    </section>
+    <iframe id="exhibit" title="Qoder 体验展台" hidden></iframe>
+  </main>
+  <script>
+    const routes = { testing: { title: '体验断言测试', url: '/testing/#hall-workbench' }, monitor: { title: '体验反馈批量打标', url: '/monitor/' } };
+    const frame = document.getElementById('exhibit');
+    function show() {
+      const key = new URLSearchParams(location.hash.slice(1)).get('hall');
+      const entry = routes[key];
+      document.getElementById('title').textContent = entry?.title || 'Qoder 本地体验展台';
+      document.getElementById('home').hidden = Boolean(entry);
+      document.getElementById('back').hidden = !entry;
+      frame.hidden = !entry;
+      if (entry && frame.getAttribute('src') !== entry.url) frame.src = entry.url;
+      if (!entry) frame.removeAttribute('src');
+    }
+    document.getElementById('back').addEventListener('click', () => { location.hash = ''; });
+    addEventListener('hashchange', show);
+    show();
+  </script>
+</body>
+</html>

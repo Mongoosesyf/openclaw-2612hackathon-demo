@@ -1,0 +1,7 @@
+L1 [2026-11-20T02:24:42.000Z] INFO tty prompt.accept bytes=36
+L2 [2026-11-20T02:24:42.056Z] DEBUG tool call.decode name=read_file
+L3 [2026-11-20T02:24:42.064Z] DEBUG fs path.resolve raw=临时资料/notes.txt
+L4 [2026-11-20T02:24:42.081Z] DEBUG fs path.encode mode=legacy
+L5 [2026-11-20T02:24:42.088Z] WARN fs file.open errno=ENOENT
+L6 [2026-11-20T02:24:42.101Z] INFO tool result.queue bytes=80
+L7 [2026-11-20T02:24:42.257Z] INFO tty frame.draw pending=false

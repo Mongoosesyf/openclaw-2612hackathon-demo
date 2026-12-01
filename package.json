@@ -1,0 +1,17 @@
+{
+  "name": "1202-local-qoder",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "workspaces": ["testing", "feedback"],
+  "scripts": {
+    "start": "node server.mjs",
+    "build": "npm run build --workspaces --if-present",
+    "test": "node --test tests/*.test.mjs && npm test --workspaces --if-present",
+    "test:browser": "node tests/browser.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.56.0"
+  }
+}

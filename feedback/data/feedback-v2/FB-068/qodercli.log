@@ -1,0 +1,7 @@
+L1 [2026-11-20T03:32:21.000Z] INFO tty palette.open name=model
+L2 [2026-11-20T03:32:21.081Z] DEBUG tty palette.select value=efficient
+L3 [2026-11-20T03:32:21.093Z] INFO config setting.write key=model value=efficient scope=user
+L4 [2026-11-20T03:32:21.407Z] INFO conversation create source=terminal
+L5 [2026-11-20T03:32:21.436Z] DEBUG config setting.read key=model value=efficient scope=user
+L6 [2026-11-20T03:32:21.454Z] INFO conversation start model=auto
+L7 [2026-11-20T03:32:21.461Z] DEBUG tty footer.draw model=auto

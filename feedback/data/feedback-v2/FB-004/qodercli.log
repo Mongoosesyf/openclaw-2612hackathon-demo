@@ -1,0 +1,7 @@
+L1 [2026-11-20T01:21:09.000Z] DEBUG config read.complete scope=user
+L2 [2026-11-20T01:21:09.022Z] INFO conversation turn.submit messages=2
+L3 [2026-11-20T01:21:09.046Z] INFO transport request.send attempt=1 stream=true
+L4 [2026-11-20T01:21:09.171Z] WARN transport response.headers status=429 retry_after_s=15
+L5 [2026-11-20T01:21:09.185Z] INFO retry wait.start delay_ms=15000
+L6 [2026-11-20T01:21:24.466Z] WARN transport response.headers attempt=2 status=429 retry_after_s=20
+L7 [2026-11-20T01:21:24.483Z] INFO tty notification.draw level=warn

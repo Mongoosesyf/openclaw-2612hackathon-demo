@@ -1,0 +1,7 @@
+L1 [2026-11-20T02:14:27.000Z] INFO tool execution.start call_index=1 name=list_directory
+L2 [2026-11-20T02:14:27.090Z] DEBUG process stdout.read bytes=194
+L3 [2026-11-20T02:14:27.117Z] INFO process exit code=0
+L4 [2026-11-20T02:14:27.129Z] DEBUG tool result.queue call_index=1 size=194
+L5 [2026-11-20T02:14:27.198Z] DEBUG transport stream.ping elapsed_ms=7000
+L6 [2026-11-20T02:14:27.273Z] DEBUG tty frame.draw pending=true
+L7 [2026-11-20T02:14:27.911Z] INFO tty resize cols=120 rows=39

@@ -1,0 +1,7 @@
+L1 [2026-11-20T04:37:57.000Z] INFO startup begin interactive=true
+L2 [2026-11-20T04:37:57.016Z] DEBUG config read.complete scope=user
+L3 [2026-11-20T04:37:57.034Z] INFO workspace cwd.open cwd=.
+L4 [2026-11-20T04:37:57.042Z] DEBUG tty dimensions.read cols=117 rows=43
+L5 [2026-11-20T04:37:57.061Z] INFO tty prompt.draw mode=input
+L6 [2026-11-20T04:37:57.513Z] DEBUG tty key.read key=Enter
+L7 [2026-11-20T04:37:57.534Z] INFO tty prompt.draw mode=input

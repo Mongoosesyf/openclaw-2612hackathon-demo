@@ -1,0 +1,7 @@
+L1 [2026-11-20T02:28:48.000Z] INFO tool call.decode name=list_directory approval=ask
+L2 [2026-11-20T02:28:48.019Z] INFO tty dialog.draw options=3 focused=allow_once
+L3 [2026-11-20T02:28:48.457Z] DEBUG tty key.read key=Enter
+L4 [2026-11-20T02:28:48.460Z] INFO approval dialog.submit selected=allow_once
+L5 [2026-11-20T02:28:48.467Z] DEBUG approval channel.read action=cancel
+L6 [2026-11-20T02:28:48.472Z] INFO tool execution.skip state=cancelled
+L7 [2026-11-20T02:28:48.488Z] INFO tty prompt.draw mode=input

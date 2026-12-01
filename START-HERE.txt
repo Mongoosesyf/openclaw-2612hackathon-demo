@@ -1,0 +1,39 @@
+Qoder 本地双展台（feat/local-lite）
+
+准备
+- Windows 10/11，Node.js 22 或更新版本（包含 npm），Git。
+- 首次安装依赖需要访问 npm。页面不使用 ECS 或服务器 IP 白名单。
+- 真实 AI 测试、反馈打标和对话需要本机安装并登录 Qoder CLI，且模型网络可用；本地页面可打开不表示 AI 已认证成功。
+
+克隆
+  git clone --depth 1 --single-branch --branch feat/local-lite https://github.com/Mongoosesyf/openclaw-2612hackathon-demo.git local-qoder
+  cd local-qoder
+
+安装并登录本机 Qoder CLI（每台新电脑首次执行）
+  npm install -g @qoder-ai/qodercli
+  qodercli login
+
+启动（Windows）
+- 双击根目录 start.cmd；PowerShell 中执行 .\start.cmd。
+- 首次自动执行 npm ci 安装锁定依赖，随后构建并启动两个展项。
+- 保持启动窗口运行，按 Ctrl+C 停止。
+
+手动启动（Windows / macOS / Linux）
+  npm ci
+  npm run build
+  npm start
+
+本地展台：http://127.0.0.1:3200/
+断言测试：http://127.0.0.1:3200/#hall=testing
+反馈打标：http://127.0.0.1:3200/#hall=monitor
+
+只监听本机回环地址，不供其他电脑连接。内部端口 13210、13222 也必须空闲。
+默认端口为 3200。若设置过 PORT、TESTING_PORT、FEEDBACK_PORT 环境变量，启动前清除或改为需要的端口。
+非标准 CLI 安装可设置 QODERCLI_PATH 指向本机 qodercli.js 或 qodercli.exe，不要指向 .cmd/.bat。
+
+内容与验证
+- 断言测试带有规约、执行服务和前端源码。
+- 反馈数据是 100 条合成演示反馈，打标样例不是本机 AI 新执行结果。
+- npm test 运行程序与夹具测试；npm run test:browser -- --start 验证页面交互（需 Chrome/Edge）。
+- npm run test:browser -- --start --real 会实际调用本机 AI，消耗额度，需要先完成 CLI 登录。
+- 依赖、构建输出、运行记录、截图、.env 和私钥不纳入 Git，登录凭证不会随仓库分发。

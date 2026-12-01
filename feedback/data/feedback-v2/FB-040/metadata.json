@@ -1,0 +1,9 @@
+{
+  "product": "Qoder CLI",
+  "workspaceKind": "local",
+  "platform": "Windows x64",
+  "runtime": "qodercli 1.1.81",
+  "shell": "PowerShell",
+  "terminal": "Windows Terminal",
+  "model": "efficient"
+}

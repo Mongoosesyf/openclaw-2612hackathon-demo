@@ -1,0 +1,7 @@
+L1 [2026-11-20T02:53:24.000Z] INFO auth login.start method=browser
+L2 [2026-11-20T02:53:24.672Z] INFO auth callback.receive http_status=200
+L3 [2026-11-20T02:53:24.753Z] DEBUG auth credential.write store=local result=ok
+L4 [2026-11-20T02:53:24.913Z] INFO tty prompt.draw mode=input
+L5 [2026-11-20T02:53:25.257Z] INFO transport request.send stream=true
+L6 [2026-11-20T02:53:25.360Z] WARN transport response.headers status=401
+L7 [2026-11-20T02:53:25.380Z] INFO tty notification.draw category=sign_in

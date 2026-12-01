@@ -1,0 +1,20 @@
+{
+  "status": "partial",
+  "files": [
+    {
+      "name": "feedback.txt",
+      "status": "collected"
+    },
+    {
+      "name": "metadata.json",
+      "status": "collected"
+    },
+    {
+      "name": "qodercli.log",
+      "status": "collected"
+    }
+  ],
+  "omitted": [
+    "request_trace.jsonl"
+  ]
+}

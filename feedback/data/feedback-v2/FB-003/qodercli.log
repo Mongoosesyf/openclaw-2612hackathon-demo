@@ -1,0 +1,7 @@
+L1 [2026-11-20T01:19:06.000Z] INFO history read.complete messages=67
+L2 [2026-11-20T01:19:06.024Z] DEBUG conversation turn.serialize input_chars=11 messages=68
+L3 [2026-11-20T01:19:06.069Z] DEBUG tokenizer estimate tokens=132417
+L4 [2026-11-20T01:19:06.088Z] INFO transport request.send body_bytes=371592
+L5 [2026-11-20T01:19:06.278Z] WARN transport response.headers status=400
+L6 [2026-11-20T01:19:06.284Z] DEBUG transport response.body max_input_tokens=131072 received_tokens=132561
+L7 [2026-11-20T01:19:06.300Z] INFO tty notification.draw level=error

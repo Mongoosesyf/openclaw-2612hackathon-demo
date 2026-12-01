@@ -1,0 +1,7 @@
+L1 [2026-11-20T02:49:18.000Z] INFO history export.open format=markdown
+L2 [2026-11-20T02:49:18.037Z] DEBUG history export.render messages=16 bytes=1285
+L3 [2026-11-20T02:49:18.145Z] DEBUG tty path.select type=directory path=./shared
+L4 [2026-11-20T02:49:18.153Z] INFO fs file.open mode=write path=./shared/conversation.md
+L5 [2026-11-20T02:49:18.163Z] WARN fs file.open errno=EACCES
+L6 [2026-11-20T02:49:18.189Z] INFO tty notification.draw level=error
+L7 [2026-11-20T02:49:18.193Z] INFO tty prompt.draw mode=input

@@ -1,0 +1,7 @@
+L1 [2026-11-20T03:09:48.000Z] INFO startup config.read scope=user
+L2 [2026-11-20T03:09:48.017Z] INFO tty prompt.draw mode=input
+L3 [2026-11-20T03:09:48.036Z] INFO models list.request
+L4 [2026-11-20T03:09:48.199Z] DEBUG tty palette.open name=model
+L5 [2026-11-20T03:09:48.202Z] INFO tty list.draw rows=0
+L6 [2026-11-20T03:09:48.721Z] INFO models list.response status=200 items=4
+L7 [2026-11-20T03:09:50.966Z] INFO tty palette.close name=model

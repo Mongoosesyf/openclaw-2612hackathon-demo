@@ -1,0 +1,7 @@
+L1 [2026-11-20T01:31:24.000Z] INFO stream frame.read index=12 type=tool_call
+L2 [2026-11-20T01:31:24.004Z] DEBUG tool call.decode call_index=0 name=read_file
+L3 [2026-11-20T01:31:24.008Z] INFO tool execution.start call_index=0 path=README.md
+L4 [2026-11-20T01:31:24.049Z] INFO tool execution.end call_index=0 bytes=912
+L5 [2026-11-20T01:31:24.063Z] DEBUG stream frame.read index=13 type=tool_call
+L6 [2026-11-20T01:31:24.068Z] INFO tool execution.start call_index=0 path=README.md
+L7 [2026-11-20T01:31:24.137Z] INFO tool execution.end call_index=0 bytes=912

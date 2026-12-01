@@ -1,0 +1,7 @@
+L1 [2026-11-20T02:30:51.000Z] DEBUG tty composition.start
+L2 [2026-11-20T02:30:51.012Z] DEBUG tty input.update bytes=33
+L3 [2026-11-20T02:30:51.126Z] DEBUG tty key.read key=Enter
+L4 [2026-11-20T02:30:51.127Z] DEBUG tty composition.state active=true
+L5 [2026-11-20T02:30:51.135Z] INFO tty prompt.accept bytes=33
+L6 [2026-11-20T02:30:51.148Z] INFO conversation turn.open messages=2
+L7 [2026-11-20T02:30:51.192Z] INFO transport request.send stream=true

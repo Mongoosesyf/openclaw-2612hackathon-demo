@@ -1,0 +1,7 @@
+L1 [2026-11-20T02:37:00.000Z] DEBUG tty scroll event=wheel_up offset=183
+L2 [2026-11-20T02:37:00.024Z] DEBUG tty viewport.draw top=183 bottom=216 total=228
+L3 [2026-11-20T02:37:00.492Z] DEBUG tty scroll event=end offset=195
+L4 [2026-11-20T02:37:00.504Z] DEBUG tty viewport.draw top=195 bottom=228 total=228
+L5 [2026-11-20T02:37:00.802Z] DEBUG stream frame.read index=35 type=text
+L6 [2026-11-20T02:37:00.811Z] DEBUG tty buffer.flush chars=194
+L7 [2026-11-20T02:37:00.823Z] DEBUG tty viewport.draw top=195 bottom=228 total=231

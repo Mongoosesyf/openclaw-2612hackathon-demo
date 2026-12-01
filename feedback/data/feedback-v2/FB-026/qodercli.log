@@ -1,0 +1,7 @@
+L1 [2026-11-20T02:06:15.000Z] INFO tty prompt.accept bytes=54
+L2 [2026-11-20T02:06:15.013Z] INFO conversation turn.open messages=2
+L3 [2026-11-20T02:06:15.048Z] INFO transport request.send stream=true attempt=1
+L4 [2026-11-20T02:06:15.172Z] INFO transport response.headers status=200 content_type=text/event-stream
+L5 [2026-11-20T02:06:20.209Z] DEBUG tty frame.draw pending=true characters=0
+L6 [2026-11-20T02:06:45.052Z] WARN transport read.deadline body_bytes=0 elapsed_ms=30004
+L7 [2026-11-20T02:06:45.063Z] INFO tty prompt.draw mode=input

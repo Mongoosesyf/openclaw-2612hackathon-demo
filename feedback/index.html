@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>AI执行自动化批处理任务</title>
+  <link rel="stylesheet" href="./monitor.css">
+  <script type="module" src="./monitor.js"></script>
+</head>
+<body>
+  <main>
+    <header class="hero">
+      <div>
+        <h1>AI执行自动化批处理任务</h1>
+        <p>批量分析产品反馈</p>
+      </div>
+      <div class="hero-actions">
+        <div class="hero-status">
+          <span>合成脱敏 CLI 附件</span>
+          <strong id="sample-count">—</strong>
+        </div>
+        <button type="button" id="new-experience" class="secondary" disabled>开始新体验</button>
+      </div>
+    </header>
+    <div class="workbench">
+      <section class="panel navigator" aria-labelledby="directory-title">
+        <header class="panel-header"><h2 id="directory-title">反馈日志目录</h2><span class="path">feedback/</span></header>
+        <div class="search-wrap"><input type="search" id="search" aria-label="搜索反馈" placeholder="搜索编号或反馈标题" autocomplete="off"></div>
+        <nav id="tree" aria-label="反馈文件目录"><p class="empty">正在加载用例…</p></nav>
+      </section>
+      <section class="panel prompt" aria-labelledby="prompt-title">
+        <header class="panel-header"><h2 id="prompt-title">提示词示例</h2><button type="button" id="use-prompt" class="secondary" disabled>复制批处理打标提示词</button></header>
+        <pre id="example" tabindex="0" aria-labelledby="prompt-title">正在加载打标提示词…</pre>
+        <p id="copy-status" role="status" hidden></p>
+      </section>
+      <section class="terminal" aria-labelledby="terminal-title">
+        <header class="terminal-header">
+          <h2 id="terminal-title"><span aria-hidden="true">›_</span> Qoder CLI</h2>
+          <span id="status" role="status">等待输入</span>
+          <button type="button" id="expand-output" class="terminal-button" aria-haspopup="dialog">展开输出</button>
+        </header>
+        <pre id="output" tabindex="0" aria-label="Qoder CLI 输出">输入消息后运行。批量处理反馈时可切换到打标模式。</pre>
+        <p id="run-location" hidden>报告目录 <code id="output-dir"></code></p>
+        <form id="run-form">
+          <label class="terminal-input" for="instruction"><span aria-hidden="true">›</span><textarea id="instruction" aria-label="Qoder CLI 输入" rows="3" maxlength="1600" placeholder="输入消息…" required></textarea></label>
+          <div class="terminal-actions">
+            <fieldset class="mode-switch" aria-label="运行模式">
+              <label><input type="radio" name="mode" id="mode-chat" value="chat" checked><span>对话</span></label>
+              <label><input type="radio" name="mode" id="mode-tag" value="tag"><span>打标</span></label>
+            </fieldset>
+            <label class="scope-label" id="scope-field" hidden>处理范围
+              <select id="scope">
+                <option value="selected">当前反馈 · 1 条</option>
+                <option value="five">前 5 条</option>
+                <option value="sample" selected>前 10 条</option>
+                <option value="all">全部 100 条</option>
+              </select>
+            </label>
+            <button type="button" id="cancel" class="secondary" hidden>停止</button>
+            <button type="submit" id="run" disabled>运行</button>
+          </div>
+        </form>
+        <p id="run-error" role="alert" hidden></p>
+      </section>
+      <section class="panel viewer" aria-labelledby="viewer-title">
+        <header class="panel-header"><h2 id="viewer-title">反馈详情与结果</h2><span id="selected-id" class="path">—</span></header>
+        <div class="view-tabs">
+          <div class="file-group source-files" role="group" aria-labelledby="original-files-label">
+            <span class="file-group-label" id="original-files-label">原始日志</span>
+            <div class="view-buttons">
+              <button type="button" data-view="feedback" aria-pressed="true" title="用户描述">feedback.txt</button>
+              <button type="button" data-view="context" aria-pressed="false" title="环境信息">metadata.json</button>
+              <button type="button" data-view="log" aria-pressed="false" title="按时间排列的 CLI 日志">qodercli.log</button>
+              <button type="button" data-view="collection" aria-pressed="false" title="采集清单">collection_report.json</button>
+            </div>
+          </div>
+          <div class="file-group generated-files" role="group" aria-labelledby="generated-files-label">
+            <span class="file-group-label" id="generated-files-label">打标结果</span>
+            <div class="view-buttons">
+              <button type="button" data-view="report" aria-pressed="false" title="打标与诊断报告">report.json</button>
+            </div>
+          </div>
+          <div class="file-group sample-files">
+            <button type="button" data-view="sample" aria-pressed="false">打标样例</button>
+          </div>
+        </div>
+        <div id="detail" class="detail" tabindex="0"><p class="empty">点击左侧文件查看内容。</p></div>
+      </section>
+    </div>
+  </main>
+  <dialog id="output-dialog" aria-labelledby="expanded-title">
+    <header class="terminal-header">
+      <h2 id="expanded-title">Qoder CLI 输出</h2>
+      <form method="dialog"><button class="terminal-button">关闭</button></form>
+    </header>
+    <pre id="expanded-output" tabindex="0"></pre>
+  </dialog>
+</body>
+</html>

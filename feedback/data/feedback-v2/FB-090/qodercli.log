@@ -1,0 +1,7 @@
+L1 [2026-11-20T04:17:27.000Z] DEBUG tty input.update bytes=92
+L2 [2026-11-20T04:17:27.043Z] INFO tty palette.open name=history
+L3 [2026-11-20T04:17:27.068Z] INFO history list.read count=4
+L4 [2026-11-20T04:17:27.091Z] DEBUG tty list.draw rows=4
+L5 [2026-11-20T04:17:27.879Z] DEBUG tty key.read key=Esc
+L6 [2026-11-20T04:17:27.886Z] INFO tty palette.close name=history
+L7 [2026-11-20T04:17:27.905Z] DEBUG tty prompt.draw mode=input draft_bytes=0

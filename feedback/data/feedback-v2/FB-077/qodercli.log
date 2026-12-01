@@ -1,0 +1,7 @@
+L1 [2026-11-20T03:50:48.000Z] INFO transport request.send stream=true attempt=1
+L2 [2026-11-20T03:50:48.213Z] INFO transport response.headers status=200 content_type=text/event-stream
+L3 [2026-11-20T03:50:48.512Z] DEBUG stream frame.read index=1 bytes=311
+L4 [2026-11-20T03:50:48.932Z] DEBUG tty buffer.flush chars=73
+L5 [2026-11-20T03:50:54.129Z] WARN transport socket.close errno=ECONNRESET bytes_read=682
+L6 [2026-11-20T03:50:54.138Z] DEBUG stream reader.close frames=2
+L7 [2026-11-20T03:50:54.157Z] INFO tty prompt.draw mode=input

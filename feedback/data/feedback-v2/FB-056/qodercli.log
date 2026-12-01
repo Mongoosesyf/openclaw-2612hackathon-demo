@@ -1,0 +1,7 @@
+L1 [2026-11-20T03:07:45.000Z] INFO conversation turn.open messages=5
+L2 [2026-11-20T03:07:45.561Z] DEBUG stream frame.read index=10 type=text
+L3 [2026-11-20T03:07:45.870Z] INFO tty key.read key=Ctrl+C
+L4 [2026-11-20T03:07:45.874Z] INFO conversation turn.interrupt
+L5 [2026-11-20T03:07:45.882Z] INFO tty prompt.draw mode=input
+L6 [2026-11-20T03:07:45.907Z] DEBUG stream frame.read index=11 type=text
+L7 [2026-11-20T03:07:45.912Z] DEBUG tty buffer.flush chars=19
